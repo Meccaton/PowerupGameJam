@@ -122,14 +122,18 @@ public class PlayerController : MonoBehaviour
 
                 Rigidbody2D rb = b.GetComponent<Rigidbody2D>();
 
-                Vector3 shootDirection = Input.mousePosition;
-                shootDirection.z = 0.0f;
-                shootDirection = Camera.main.ScreenToWorldPoint(shootDirection);
-                shootDirection = shootDirection - transform.position;
-                shootDirection = shootDirection.normalized;
+                Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+                Vector2 shootDirection = (Vector2)(mouseWorld - transform.position);
+                shootDirection.Normalize();
+
+                //Vector3 shootDirection = Input.mousePosition;
+                //shootDirection.z = 0.0f;
+                //shootDirection = Camera.main.ScreenToWorldPoint(shootDirection);
+                //shootDirection = shootDirection - transform.position;
+                //shootDirection = shootDirection.normalized;
                 
-                Vector2 velocity = shootDirection * bulletSpeed;
-                rb.linearVelocity = velocity;
+                //Vector2 velocity = shootDirection * bulletSpeed;
+                rb.linearVelocity = shootDirection * bulletSpeed;
             }
         }
     }
