@@ -121,9 +121,11 @@ public class EnemyBehavior : MonoBehaviour
     {
         health -= dmg;
         healthBar.value = health;
+        FX.Play(FXEvent.EnemyHit, gameObject);
 
         if (health <= 0f)
         {
+            FX.Play(FXEvent.EnemyKilled, gameObject);
             Destroy(gameObject);
             return true;
         }

@@ -170,6 +170,7 @@ public class PlayerController : MonoBehaviour
     {
         //Instantiate(deadBody, transform.position, Quaternion.identity);
         ResetHead();
+        FX.Play(FXEvent.Possession, gameObject);
         canTakeDamage = false;
         invincibleDuration = Time.time + postPosessionInvincibilityTimer;
     }
@@ -180,10 +181,12 @@ public class PlayerController : MonoBehaviour
         {
             health -= dmg;
             healthBar.value = health;
+            FX.Play(FXEvent.PlayerHit, gameObject);
 
             if (health <= 0 && alive)
             {
                 alive = false;
+                FX.Play(FXEvent.PlayerDeath, gameObject);
                 restartTimer = Time.time + deadTime;
             }
         }

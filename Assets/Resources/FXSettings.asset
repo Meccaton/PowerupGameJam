@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d6229579596e377ea04a0c2547bd179, type: 3}
+  m_Name: FXSettings
+  m_EditorClassIdentifier: Assembly-CSharp::FXSettings
+  masterEnabled: 1
+  hitFlash:
+    enabled: 1
+    frames: 3
+    color: {r: 1, g: 1, b: 1, a: 1}
+  screenShake:
+    enabled: 1
+    maxOffset: 0.77
+    maxAngle: 6.31
+    frequency: 25
+    decayPerSecond: 1.5
+    exponent: 2
+    traumaScale: 1
+  events:
+    enemyHit:
+      enabled: 1
+      hitFlash: 1
+      shakeTrauma: 0.15
+    enemyKilled:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0.3
+    playerHit:
+      enabled: 1
+      hitFlash: 1
+      shakeTrauma: 0.4
+    playerDeath:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 1
+    possession:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0.5
+  debugPanel:
+    toggleKey: 282
+    uiScale: 1.25

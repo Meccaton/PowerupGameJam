@@ -1,0 +1,116 @@
+using System;
+using UnityEngine;
+
+// Every gameplay moment that can trigger FX.
+// Needs value in enum here here and  matching field in FXEventTable (+ a case in Get)
+// FX.Play(FXEvent.YourEvent, target).
+// Simplify? Maybe this isn't how this should work? limiting?
+public enum FXEvent
+{
+    EnemyHit,
+    EnemyKilled,
+    PlayerHit,
+    PlayerDeath,
+    Possession,
+}
+
+[CreateAssetMenu(fileName = "FXSettings", menuName = "FX/FX Settings")]
+public class FXSettings : ScriptableObject
+{
+    public const string ResourcePath = "FXSettings";
+
+    [Tooltip("Kill switch for every effect.")]
+    public bool masterEnabled = true;
+
+    [Header("Effect modules")]
+    public HitFlashSettings hitFlash = new HitFlashSettings();
+    public ScreenShakeSettings screenShake = new ScreenShakeSettings();
+
+    [Header("Events -> effects")]
+    public FXEventTable events = new FXEventTable();
+
+    private static FXSettings instance;
+    public static FXSettings Instance
+    {
+        get
+        {
+            if (instance == null)
+            {
+                instance = Resources.Load<FXSettings>(ResourcePath);
+                if (instance == null)
+                {
+                    Debug.LogWarning("FXSettings asset not found in Resources; using defaults.");
+                    instance = CreateInstance<FXSettings>();
+                }
+            }
+            return instance;
+        }
+    }
+}
+
+// effect models should have one class per effect.
+[Serializable]
+public class HitFlashSettings
+{
+    public bool enabled = true;
+    [Tooltip("How many rendered frames the sprite stays flashed.")]
+    [Range(1, 10)] public int frames = 2;
+    public Color color = Color.white;
+}
+
+[Serializable]
+public class ScreenShakeSettings
+{
+    public bool enabled = true;
+    [Tooltip("Max positional offset (world units) at full trauma.")]
+    [Range(0f, 2f)] public float maxOffset = 0.5f;
+    [Tooltip("Max roll (degrees) at full trauma.")]
+    [Range(0f, 15f)] public float maxAngle = 3f;
+    [Tooltip("Perlin noise sample speed. Higher = faster wobble.")]
+    [Range(1f, 60f)] public float frequency = 25f;
+    [Tooltip("Trauma lost per second.")]
+    [Range(0.1f, 5f)] public float decayPerSecond = 1.5f;
+    [Tooltip("Shake = trauma ^ exponent. Higher = small hits are subtler.")]
+    [Range(1f, 3f)] public float exponent = 2f;
+    [Tooltip("Global multiplier on all trauma added by events.")]
+    [Range(0f, 2f)] public float traumaScale = 1f;
+}
+
+// event bindings is what each gameplay event triggers. needs new field per new effect module.
+[Serializable]
+public class FXEventConfig
+{
+    public bool enabled = true;
+    public bool hitFlash = true;
+    [Range(0f, 1f)] public float shakeTrauma = 0f;
+
+    public FXEventConfig() { }
+    public FXEventConfig(bool hitFlash, float shakeTrauma)
+    {
+        this.hitFlash = hitFlash;
+        this.shakeTrauma = shakeTrauma;
+    }
+}
+
+[Serializable]
+public class FXEventTable
+{
+    public FXEventConfig enemyHit = new FXEventConfig(true, 0.15f);
+    public FXEventConfig enemyKilled = new FXEventConfig(false, 0.3f);
+    public FXEventConfig playerHit = new FXEventConfig(true, 0.4f);
+    public FXEventConfig playerDeath = new FXEventConfig(false, 1f);
+    public FXEventConfig possession = new FXEventConfig(false, 0.5f);
+
+    public FXEventConfig Get(FXEvent e)
+    {
+        switch (e)
+        {
+            case FXEvent.EnemyHit: return enemyHit;
+            case FXEvent.EnemyKilled: return enemyKilled;
+            case FXEvent.PlayerHit: return playerHit;
+            case FXEvent.PlayerDeath: return playerDeath;
+            case FXEvent.Possession: return possession;
+            default: return null;
+        }
+    }
+}

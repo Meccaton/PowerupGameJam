@@ -1,0 +1,57 @@
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// Single entry point for gameplay code: FX.Play(FXEvent.EnemyHit, gameObject).
+// Gameplay never talks to individual effects; FXSettings decides what happens.
+//
+// this should be a single point
+public static class FX
+{
+    public static void Play(FXEvent e, GameObject target = null)
+    {
+        FXSettings s = FXSettings.Instance;
+        if (!s.masterEnabled) return;
+
+        FXEventConfig c = s.events.Get(e);
+        if (c == null || !c.enabled) return;
+
+        if (c.hitFlash && s.hitFlash.enabled
+            && target != null)
+        {
+            HitFlash flash = target.GetComponent<HitFlash>();
+            if (flash == null) flash = target.AddComponent<HitFlash>();
+            flash.Flash();
+        }
+
+        if (c.shakeTrauma > 0f && s.screenShake.enabled)
+        {
+            ScreenShake.AddTrauma(c.shakeTrauma * s.screenShake.traumaScale);
+        }
+    }
+
+    // should set up the fx object automatically
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        AttachToCamera();
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        // put this somewhere else?
+        AttachToCamera();
+    }
+
+    // ScreenShake offsets the camera's *local* transform, so the camera should
+    // be a child of whatever follows the player (here: CameraCarrier).
+    private static void AttachToCamera()
+    {
+        Camera cam = Camera.main;
+        if (cam != null && cam.GetComponent<ScreenShake>() == null)
+        {
+            cam.gameObject.AddComponent<ScreenShake>();
+        }
+    }
+}
