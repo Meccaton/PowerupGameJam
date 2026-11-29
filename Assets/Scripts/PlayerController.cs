@@ -27,7 +27,7 @@ public class PlayerController : MonoBehaviour
     public GameObject headModel;
     public GameObject deadBody;
     public GameObject torso;
-
+    //public TimerManager timerManager;
     private bool canFireHead;
     private bool alive;
     private float deadTime = 5.0f;
@@ -77,6 +77,7 @@ public class PlayerController : MonoBehaviour
             gameObject.transform.rotation = Quaternion.Euler(0, 0, -90f);
             if (Time.time > restartTimer && !alive)
             {
+                //timerManager.ResetTimer();
                 string currentSceneName = SceneManager.GetActiveScene().name;
                 SceneManager.LoadScene(currentSceneName);
             }
