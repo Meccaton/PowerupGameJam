@@ -27,6 +27,7 @@ public class EnemyBehavior : MonoBehaviour
     public GameObject torso;
 
     private Transform pc;
+    private Animator animator;
 
     public void Initialize(float r, float ms, float mh, float bs, float fr, float sr, float bd, float bdur, int nc, Color c)
     {
@@ -63,6 +64,8 @@ public class EnemyBehavior : MonoBehaviour
         size = gameObject.transform.localScale;
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
+
+        animator = GetComponentInChildren<Animator>();
     }
 
     void Update()
@@ -77,6 +80,11 @@ public class EnemyBehavior : MonoBehaviour
         {
             Vector2 testMove = Vector2.MoveTowards(gameObject.transform.position, pc.transform.position, moveSpeed * Time.deltaTime);
             gameObject.transform.position = testMove;
+            PlayWalkingAnimation();
+        }
+        else
+        {
+            StopWalkingAnimation();
         }
     }
 
@@ -128,5 +136,15 @@ public class EnemyBehavior : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    public void PlayWalkingAnimation()
+    {
+        animator.SetBool("isWalking", true);
+    }
+
+    public void StopWalkingAnimation()
+    {
+        animator.SetBool("isWalking", false);
     }
 }

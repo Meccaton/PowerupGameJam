@@ -32,6 +32,7 @@ public class PlayerController : MonoBehaviour
     private bool alive;
     private float deadTime = 5.0f;
     private float restartTimer;
+    private Animator animator;
 
     public void Initialize(float ms, float mh, float bs, float fr, float bd, Vector3 s, Color c)
     {
@@ -59,6 +60,8 @@ public class PlayerController : MonoBehaviour
         canTakeDamage = true;
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
+
+        animator = GetComponentInChildren<Animator>();
     }
 
     void Update()
@@ -85,18 +88,26 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKey(KeyCode.W))
         {
             transform.Translate(Vector2.up * speed * Time.deltaTime);
+            PlayWalkingAnimation();
         }
         if (Input.GetKey(KeyCode.A))
         {
             transform.Translate(Vector2.left * speed * Time.deltaTime);
+            PlayWalkingAnimation();
         }
         if (Input.GetKey(KeyCode.S))
         {
             transform.Translate(Vector2.down * speed * Time.deltaTime);
+            PlayWalkingAnimation();
         }
         if (Input.GetKey(KeyCode.D))
         {
             transform.Translate(Vector2.right * speed * Time.deltaTime);
+            PlayWalkingAnimation();
+        }
+        if(!Input.GetKey(KeyCode.W) && !Input.GetKey(KeyCode.A) && !Input.GetKey(KeyCode.S) && !Input.GetKey(KeyCode.D))
+        {
+            StopWalkingAnimation();
         }
     }
 
@@ -191,5 +202,15 @@ public class PlayerController : MonoBehaviour
                 restartTimer = Time.time + deadTime;
             }
         }
+    }
+
+    public void PlayWalkingAnimation()
+    {
+        animator.SetBool("isWalking", true);
+    }
+
+    public void StopWalkingAnimation()
+    {
+        animator.SetBool("isWalking", false);
     }
 }
