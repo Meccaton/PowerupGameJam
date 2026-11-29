@@ -28,6 +28,7 @@ public class PlayerController : MonoBehaviour
     public GameObject deadBody;
     public GameObject torso;
     //public TimerManager timerManager;
+    public ScoreManager scoreManager;
     private bool canFireHead;
     private bool alive;
     private float deadTime = 5.0f;

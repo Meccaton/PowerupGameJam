@@ -1,9 +1,11 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerBulletBehavior : MonoBehaviour
 {
     public float damage;
     public GameObject deadBodyPrefab;
+    public ScoreManager scoreManager;
     private float duration = 5.0f;
 
     public void Initialize(float dmg)
@@ -31,6 +33,8 @@ public class PlayerBulletBehavior : MonoBehaviour
                 bool isenemyDead = enemy.GetHit(damage);
                 if (isenemyDead) 
                 {
+                    scoreManager = FindFirstObjectByType<ScoreManager>();
+                    scoreManager.AddScore(100);
                     GameObject db = Instantiate(deadBodyPrefab, enemy.transform.position, Quaternion.identity);
                     DeadBodyInitializer dbinit = db.GetComponent<DeadBodyInitializer>();
                     dbinit.Initialize(enemy.size, enemy.torso.GetComponent<Renderer>().material.color);
