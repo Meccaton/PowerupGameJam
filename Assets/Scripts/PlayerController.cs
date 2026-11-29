@@ -27,11 +27,13 @@ public class PlayerController : MonoBehaviour
     public GameObject headModel;
     public GameObject deadBody;
     public GameObject torso;
-
+    //public TimerManager timerManager;
+    public ScoreManager scoreManager;
     private bool canFireHead;
     private bool alive;
     private float deadTime = 5.0f;
     private float restartTimer;
+    private Animator animator;
 
     public void Initialize(float ms, float mh, float bs, float fr, float bd, Vector3 s, Color c)
     {
@@ -59,6 +61,8 @@ public class PlayerController : MonoBehaviour
         canTakeDamage = true;
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
+
+        animator = GetComponentInChildren<Animator>();
     }
 
     void Update()
@@ -74,6 +78,7 @@ public class PlayerController : MonoBehaviour
             gameObject.transform.rotation = Quaternion.Euler(0, 0, -90f);
             if (Time.time > restartTimer && !alive)
             {
+                //timerManager.ResetTimer();
                 string currentSceneName = SceneManager.GetActiveScene().name;
                 SceneManager.LoadScene(currentSceneName);
             }
@@ -85,18 +90,26 @@ public class PlayerController : MonoBehaviour
         if (Input.GetKey(KeyCode.W))
         {
             transform.Translate(Vector2.up * speed * Time.deltaTime);
+            PlayWalkingAnimation();
         }
         if (Input.GetKey(KeyCode.A))
         {
             transform.Translate(Vector2.left * speed * Time.deltaTime);
+            PlayWalkingAnimation();
         }
         if (Input.GetKey(KeyCode.S))
         {
             transform.Translate(Vector2.down * speed * Time.deltaTime);
+            PlayWalkingAnimation();
         }
         if (Input.GetKey(KeyCode.D))
         {
             transform.Translate(Vector2.right * speed * Time.deltaTime);
+            PlayWalkingAnimation();
+        }
+        if(!Input.GetKey(KeyCode.W) && !Input.GetKey(KeyCode.A) && !Input.GetKey(KeyCode.S) && !Input.GetKey(KeyCode.D))
+        {
+            StopWalkingAnimation();
         }
     }
 
@@ -122,14 +135,18 @@ public class PlayerController : MonoBehaviour
 
                 Rigidbody2D rb = b.GetComponent<Rigidbody2D>();
 
-                Vector3 shootDirection = Input.mousePosition;
-                shootDirection.z = 0.0f;
-                shootDirection = Camera.main.ScreenToWorldPoint(shootDirection);
-                shootDirection = shootDirection - transform.position;
-                shootDirection = shootDirection.normalized;
+                Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+                Vector2 shootDirection = (Vector2)(mouseWorld - transform.position);
+                shootDirection.Normalize();
+
+                //Vector3 shootDirection = Input.mousePosition;
+                //shootDirection.z = 0.0f;
+                //shootDirection = Camera.main.ScreenToWorldPoint(shootDirection);
+                //shootDirection = shootDirection - transform.position;
+                //shootDirection = shootDirection.normalized;
                 
-                Vector2 velocity = shootDirection * bulletSpeed;
-                rb.linearVelocity = velocity;
+                //Vector2 velocity = shootDirection * bulletSpeed;
+                rb.linearVelocity = shootDirection * bulletSpeed;
             }
         }
     }
@@ -190,5 +207,15 @@ public class PlayerController : MonoBehaviour
                 restartTimer = Time.time + deadTime;
             }
         }
+    }
+
+    public void PlayWalkingAnimation()
+    {
+        animator.SetBool("isWalking", true);
+    }
+
+    public void StopWalkingAnimation()
+    {
+        animator.SetBool("isWalking", false);
     }
 }

@@ -7,6 +7,8 @@ public class PosessionManager : MonoBehaviour
     public GameObject player;
     public GameObject deadBodyPrefab;
 
+    public ScoreManager scoreManager;
+
     private void Awake()
     {
         if(pm != null)
@@ -38,6 +40,9 @@ public class PosessionManager : MonoBehaviour
             GameObject db = Instantiate(deadBodyPrefab, player.transform.position, Quaternion.identity);
             DeadBodyInitializer dbinit = db.GetComponent<DeadBodyInitializer>();
             dbinit.Initialize(player.transform.localScale, playerInfo.torso.GetComponent<Renderer>().material.color);
+
+            scoreManager.IncrementMultiplier();
+            scoreManager.AddScore(100);
 
             player.transform.position = enemyPos;
             PlayerController pc = player.GetComponent<PlayerController>();
