@@ -33,7 +33,7 @@ public class PlayerBulletBehavior : MonoBehaviour
                 bool isenemyDead = enemy.GetHit(damage);
                 if (isenemyDead) 
                 {
-                    scoreManager = FindFirstObjectByType<ScoreManager>();
+                    scoreManager = FindAnyObjectByType<ScoreManager>();
                     scoreManager.AddScore(100);
                     GameObject db = Instantiate(deadBodyPrefab, enemy.transform.position, Quaternion.identity);
                     DeadBodyInitializer dbinit = db.GetComponent<DeadBodyInitializer>();

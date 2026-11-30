@@ -25,7 +25,7 @@ public class EnemyBehavior : MonoBehaviour
 
     public GameObject bullet;
     public GameObject torso;
-
+    public Transform animatedSprite;
     private Transform pc;
     private Animator animator;
 
@@ -65,6 +65,8 @@ public class EnemyBehavior : MonoBehaviour
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
 
+        //animatedSprite = transform.GetChild(0);
+
         animator = GetComponentInChildren<Animator>();
     }
 
@@ -78,7 +80,18 @@ public class EnemyBehavior : MonoBehaviour
     {
         if (Vector2.Distance(pc.transform.position, gameObject.transform.position) > range)
         {
+            Vector2 curPos = gameObject.transform.position;
             Vector2 testMove = Vector2.MoveTowards(gameObject.transform.position, pc.transform.position, moveSpeed * Time.deltaTime);
+            if(testMove.x < curPos.x)
+            {
+                animatedSprite.rotation = Quaternion.Euler(0f, 180f, 0f);
+                Debug.Log("Setting enemy rotation to 180");
+            }
+            else
+            {
+                animatedSprite.rotation = Quaternion.Euler(0f, 0f, 0f);
+                Debug.Log("Setting enemy rotation to 0");
+            }
             gameObject.transform.position = testMove;
             PlayWalkingAnimation();
         }
