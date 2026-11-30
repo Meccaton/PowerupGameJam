@@ -7,6 +7,7 @@ using UnityEngine;
 public class FXSettingsEditor : Editor
 {
     private const string AssetPath = "Assets/Resources/" + FXSettings.ResourcePath + ".asset";
+    private const string DefaultHitClipPath = "Assets/Audio/stonebang.wav";
 
     [InitializeOnLoadMethod]
     private static void EnsureAssetOnLoad()
@@ -27,6 +28,17 @@ public class FXSettingsEditor : Editor
             AssetDatabase.CreateAsset(asset, AssetPath);
             AssetDatabase.SaveAssets();
             Debug.Log("Created " + AssetPath);
+        }
+
+        if (asset.hitSound.clip == null)
+        {
+            AudioClip clip = AssetDatabase.LoadAssetAtPath<AudioClip>(DefaultHitClipPath);
+            if (clip != null)
+            {
+                asset.hitSound.clip = clip;
+                EditorUtility.SetDirty(asset);
+                AssetDatabase.SaveAssets();
+            }
         }
         return asset;
     }

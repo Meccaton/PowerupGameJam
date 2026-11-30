@@ -27,12 +27,21 @@ public static class FX
         {
             ScreenShake.AddTrauma(c.shakeTrauma * s.screenShake.traumaScale);
         }
+
+        if (c.hitSound && s.hitSound.enabled && SFXPlayer.Instance != null)
+        {
+            SFXPlayer.Instance.PlayHit();
+        }
     }
 
     // should set up the fx object automatically
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
     {
+        GameObject root = new GameObject("[FX]");
+        Object.DontDestroyOnLoad(root);
+        root.AddComponent<SFXPlayer>();
+
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
         AttachToCamera();

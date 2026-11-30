@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Audio;
 
 // Every gameplay moment that can trigger FX.
 // Needs value in enum here here and  matching field in FXEventTable (+ a case in Get)
@@ -25,6 +26,7 @@ public class FXSettings : ScriptableObject
     [Header("Effect modules")]
     public HitFlashSettings hitFlash = new HitFlashSettings();
     public ScreenShakeSettings screenShake = new ScreenShakeSettings();
+    public HitSoundSettings hitSound = new HitSoundSettings();
 
     [Header("Events -> effects")]
     public FXEventTable events = new FXEventTable();
@@ -76,28 +78,57 @@ public class ScreenShakeSettings
     [Range(0f, 2f)] public float traumaScale = 1f;
 }
 
-// event bindings is what each gameplay event triggers. needs new field per new effect module.
+// event bindings is what each gameplay event triggers... needs new field per new effect module.
+public enum VoiceLimitMode
+{
+    // newest hit cuts off the oldest one playing
+    StealOldest,
+    // new hits skipped while all voices are busy
+    DropNew,
+    None
+}
+
+// make this for all SFX?
+[Serializable]
+public class HitSoundSettings
+{
+    public bool enabled = true;
+    [Tooltip("impact sound")]
+    public AudioClip clip;
+    [Tooltip("Optional mixer group")]
+    public AudioMixerGroup mixerGroup;
+    [Range(0f, 1f)] public float volume = 0.8f;
+    [Tooltip("Random pitch range: 0.1 = +-10%")]
+    [Range(0f, 0.5f)] public float pitchVariance = 0.1f;
+    [Tooltip("Max hit sounds playing at once")]
+    [Range(1, 16)] public int maxVoices = 4;
+    [Tooltip("What happens when a hit plays while all voices are playing")]
+    public VoiceLimitMode whenFull = VoiceLimitMode.StealOldest;
+}
+
 [Serializable]
 public class FXEventConfig
 {
     public bool enabled = true;
     public bool hitFlash = true;
     [Range(0f, 1f)] public float shakeTrauma = 0f;
+    public bool hitSound = false;
 
     public FXEventConfig() { }
-    public FXEventConfig(bool hitFlash, float shakeTrauma)
+    public FXEventConfig(bool hitFlash, float shakeTrauma, bool hitSound = false)
     {
         this.hitFlash = hitFlash;
         this.shakeTrauma = shakeTrauma;
+        this.hitSound = hitSound;
     }
 }
 
 [Serializable]
 public class FXEventTable
 {
-    public FXEventConfig enemyHit = new FXEventConfig(true, 0.15f);
+    public FXEventConfig enemyHit = new FXEventConfig(true, 0.15f, true);
     public FXEventConfig enemyKilled = new FXEventConfig(false, 0.3f);
-    public FXEventConfig playerHit = new FXEventConfig(true, 0.4f);
+    public FXEventConfig playerHit = new FXEventConfig(true, 0.4f, true);
     public FXEventConfig playerDeath = new FXEventConfig(false, 1f);
     public FXEventConfig possession = new FXEventConfig(false, 0.5f);
 

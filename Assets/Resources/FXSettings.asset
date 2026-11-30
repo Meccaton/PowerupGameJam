@@ -25,27 +25,37 @@ MonoBehaviour:
     decayPerSecond: 1.5
     exponent: 2
     traumaScale: 1
+  hitSound:
+    enabled: 1
+    clip: {fileID: 8300000, guid: d968e42dc21335b36a767462562dac8d, type: 3}
+    mixerGroup: {fileID: 0}
+    volume: 0.8
+    pitchVariance: 0.1
+    maxVoices: 4
+    whenFull: 0
   events:
     enemyHit:
       enabled: 1
       hitFlash: 1
       shakeTrauma: 0.15
+      hitSound: 1
     enemyKilled:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.3
+      hitSound: 0
     playerHit:
       enabled: 1
       hitFlash: 1
       shakeTrauma: 0.4
+      hitSound: 1
     playerDeath:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 1
+      hitSound: 0
     possession:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.5
-  debugPanel:
-    toggleKey: 282
-    uiScale: 1.25
+      hitSound: 0
