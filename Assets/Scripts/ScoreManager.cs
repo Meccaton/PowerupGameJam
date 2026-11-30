@@ -8,6 +8,9 @@ public class ScoreManager : MonoBehaviour
     public int mult;
     public float multTimer;
     public float drainRate = 1f;
+    public int rotationVal = 0;
+    public bool rotationDir = true;
+    public float wobbleSpeed = 4f;
 
     public TMP_Text scoreText;
     public TMP_Text multiplierText;
@@ -27,7 +30,11 @@ public class ScoreManager : MonoBehaviour
         if(multTimer > 0f)
         {
             multTimer -= drainRate * Time.deltaTime;
-            if(multTimer < 0f)
+
+            float angle = Mathf.Sin(Time.time * wobbleSpeed) * rotationVal;
+            multiplierText.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+
+            if (multTimer < 0f)
             {
                 multTimer = 0f;
             }
@@ -46,14 +53,24 @@ public class ScoreManager : MonoBehaviour
 
     public void IncrementMultiplier()
     {
-        mult++;
+        mult*=2;
         multTimer = 10f;
         multiplierText.text = "x" + mult.ToString();
+        multiplierText.fontSize += 10;
+        multiplierText.color = Random.ColorHSV(0f, 1f, 1f, 1f, .5f, 1f);
+        if(rotationVal < 45)
+        {
+            rotationVal += 5;
+        }
     }
 
     public void ResetMultiplier()
     {
         mult = 1;
         multiplierText.text = "x1";
+        multiplierText.fontSize = 36;
+        multiplierText.color = Color.white;
+        rotationVal = 0;
+        multiplierText.transform.localRotation = Quaternion.identity;
     }
 }

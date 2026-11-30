@@ -85,12 +85,10 @@ public class EnemyBehavior : MonoBehaviour
             if(testMove.x < curPos.x)
             {
                 animatedSprite.rotation = Quaternion.Euler(0f, 180f, 0f);
-                Debug.Log("Setting enemy rotation to 180");
             }
             else
             {
                 animatedSprite.rotation = Quaternion.Euler(0f, 0f, 0f);
-                Debug.Log("Setting enemy rotation to 0");
             }
             gameObject.transform.position = testMove;
             PlayWalkingAnimation();
