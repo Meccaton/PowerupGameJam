@@ -33,29 +33,38 @@ MonoBehaviour:
     pitchVariance: 0.1
     maxVoices: 4
     whenFull: 0
+  hitstop:
+    enabled: 1
+    timeScale: 0.287
+    maxDuration: 0
   events:
     enemyHit:
       enabled: 1
       hitFlash: 1
       shakeTrauma: 0.15
       hitSound: 1
+      hitstop: 0.03
     enemyKilled:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.3
       hitSound: 0
+      hitstop: 0.06
     playerHit:
       enabled: 1
       hitFlash: 1
       shakeTrauma: 0.4
       hitSound: 1
+      hitstop: 0.1
     playerDeath:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 1
       hitSound: 0
+      hitstop: 0.2
     possession:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.5
       hitSound: 0
+      hitstop: 0.05
