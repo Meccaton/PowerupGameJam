@@ -27,6 +27,7 @@ public class FXSettings : ScriptableObject
     public HitFlashSettings hitFlash = new HitFlashSettings();
     public ScreenShakeSettings screenShake = new ScreenShakeSettings();
     public HitSoundSettings hitSound = new HitSoundSettings();
+    public HitstopSettings hitstop = new HitstopSettings();
 
     [Header("Events -> effects")]
     public FXEventTable events = new FXEventTable();
@@ -107,30 +108,43 @@ public class HitSoundSettings
 }
 
 [Serializable]
+public class HitstopSettings
+{
+    public bool enabled = true;
+    [Tooltip("Time scale during stop")]
+    [Range(0f, 1f)] public float timeScale = 0f;
+    [Tooltip("Max limit in seconds on any single stop")]
+    [Range(0f, 0.5f)] public float maxDuration = 0.2f;
+}
+
+[Serializable]
 public class FXEventConfig
 {
     public bool enabled = true;
     public bool hitFlash = true;
     [Range(0f, 1f)] public float shakeTrauma = 0f;
     public bool hitSound = false;
+    [Tooltip("Hitstop length in real seconds. 0 = none.")]
+    [Range(0f, 0.3f)] public float hitstop = 0f;
 
     public FXEventConfig() { }
-    public FXEventConfig(bool hitFlash, float shakeTrauma, bool hitSound = false)
+    public FXEventConfig(bool hitFlash, float shakeTrauma, bool hitSound = false, float hitstop = 0f)
     {
         this.hitFlash = hitFlash;
         this.shakeTrauma = shakeTrauma;
         this.hitSound = hitSound;
+        this.hitstop = hitstop;
     }
 }
 
 [Serializable]
 public class FXEventTable
 {
-    public FXEventConfig enemyHit = new FXEventConfig(true, 0.15f, true);
-    public FXEventConfig enemyKilled = new FXEventConfig(false, 0.3f);
-    public FXEventConfig playerHit = new FXEventConfig(true, 0.4f, true);
-    public FXEventConfig playerDeath = new FXEventConfig(false, 1f);
-    public FXEventConfig possession = new FXEventConfig(false, 0.5f);
+    public FXEventConfig enemyHit = new FXEventConfig(true, 0.15f, true, 0.03f);
+    public FXEventConfig enemyKilled = new FXEventConfig(false, 0.3f, false, 0.06f);
+    public FXEventConfig playerHit = new FXEventConfig(true, 0.4f, true, 0.08f);
+    public FXEventConfig playerDeath = new FXEventConfig(false, 1f, false, 0.2f);
+    public FXEventConfig possession = new FXEventConfig(false, 0.5f, false, 0.05f);
 
     public FXEventConfig Get(FXEvent e)
     {

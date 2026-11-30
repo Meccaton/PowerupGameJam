@@ -32,6 +32,11 @@ public static class FX
         {
             SFXPlayer.Instance.PlayHit();
         }
+
+        if (c.hitstop > 0f && s.hitstop.enabled && Hitstop.Instance != null)
+        {
+            Hitstop.Instance.Stop(c.hitstop);
+        }
     }
 
     // should set up the fx object automatically
@@ -41,6 +46,7 @@ public static class FX
         GameObject root = new GameObject("[FX]");
         Object.DontDestroyOnLoad(root);
         root.AddComponent<SFXPlayer>();
+        root.AddComponent<Hitstop>();
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
