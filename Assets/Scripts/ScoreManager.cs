@@ -15,6 +15,7 @@ public class ScoreManager : MonoBehaviour
     public TMP_Text scoreText;
     public TMP_Text multiplierText;
     public Slider scoreSlider;
+    public Image fillArea;
 
     void Start()
     {
@@ -30,6 +31,8 @@ public class ScoreManager : MonoBehaviour
         if(multTimer > 0f)
         {
             multTimer -= drainRate * Time.deltaTime;
+
+            //fillArea.color
 
             float angle = Mathf.Sin(Time.time * wobbleSpeed) * rotationVal;
             multiplierText.transform.localRotation = Quaternion.Euler(0f, 0f, angle);

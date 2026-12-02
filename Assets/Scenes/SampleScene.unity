@@ -151,11 +151,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1620374595}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 1}
-  m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 125, y: 5}
-  m_SizeDelta: {x: 10000, y: 50}
-  m_Pivot: {x: 0.5, y: 1}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 461, y: 198.00003}
+  m_SizeDelta: {x: 250, y: 50}
+  m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &141901635
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -210,8 +210,8 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 2
-  m_VerticalAlignment: 256
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 512
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
@@ -289,6 +289,9 @@ MonoBehaviour:
   mult: 0
   multTimer: 0
   drainRate: 1
+  rotationVal: 0
+  rotationDir: 1
+  wobbleSpeed: 4
   scoreText: {fileID: 185844641}
   multiplierText: {fileID: 141901635}
   scoreSlider: {fileID: 294235383}
@@ -564,7 +567,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c61ff860d6cbdaf4daa5b8e227c5c2d9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemySpawner
-  enemy: {fileID: 1123316574876630071, guid: 51a4f240d124f87488f15dd4ed6497ab, type: 3}
+  enemy: {fileID: 1123316574876630071, guid: 8f714b5b626604644907aaa1d272a741, type: 3}
   maxSpawnTime: 4
 --- !u!4 &423093625
 Transform:

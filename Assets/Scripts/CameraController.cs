@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class CameraController : MonoBehaviour
 {
-    public GameObject player;
+    public GameObject target;
 
     void Start()
     {
@@ -11,6 +11,11 @@ public class CameraController : MonoBehaviour
 
     void Update()
     {
-        gameObject.transform.position = new Vector2(player.transform.position.x, player.transform.position.y);
+        gameObject.transform.position = new Vector2(target.transform.position.x, target.transform.position.y);
+    }
+
+    public void ChangeTarget(GameObject newTarget)
+    {
+        target = newTarget;
     }
 }

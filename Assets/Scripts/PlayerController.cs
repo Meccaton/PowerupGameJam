@@ -139,13 +139,6 @@ public class PlayerController : MonoBehaviour
                 Vector2 shootDirection = (Vector2)(mouseWorld - transform.position);
                 shootDirection.Normalize();
 
-                //Vector3 shootDirection = Input.mousePosition;
-                //shootDirection.z = 0.0f;
-                //shootDirection = Camera.main.ScreenToWorldPoint(shootDirection);
-                //shootDirection = shootDirection - transform.position;
-                //shootDirection = shootDirection.normalized;
-                
-                //Vector2 velocity = shootDirection * bulletSpeed;
                 rb.linearVelocity = shootDirection * bulletSpeed;
             }
         }
@@ -161,13 +154,19 @@ public class PlayerController : MonoBehaviour
                 headModel.SetActive(false);
                 GameObject hp = Instantiate(headProjectile, headModel.transform.position, Quaternion.identity);
                 Rigidbody2D rb = hp.GetComponent<Rigidbody2D>();
-                Vector3 shootDirection = Input.mousePosition;
-                shootDirection.z = 0.0f;
-                shootDirection = Camera.main.ScreenToWorldPoint(shootDirection);
-                shootDirection = shootDirection - headModel.transform.position;
-                shootDirection = shootDirection.normalized;
-                Vector2 vel = shootDirection * headShootSpeed;
-                rb.linearVelocity = vel;
+
+                Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+                Vector2 shootDirection = (Vector2)(mouseWorld - headModel.transform.position);
+                shootDirection.Normalize();
+
+                //Vector3 shootDirection = Input.mousePosition;
+                //shootDirection.z = 0.0f;
+                //shootDirection = Camera.main.ScreenToWorldPoint(shootDirection);
+                //shootDirection = shootDirection - headModel.transform.position;
+                //shootDirection = shootDirection.normalized;
+                //Vector2 vel = shootDirection * headShootSpeed;
+
+                rb.linearVelocity = shootDirection * headShootSpeed;
             }
         }
 
