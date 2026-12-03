@@ -7,7 +7,8 @@ using UnityEngine.SceneManagement;
 // this should be a single point
 public static class FX
 {
-    public static void Play(FXEvent e, GameObject target = null)
+    // direction: world-space direction of the event (bullet travel, aim...). Used by the camera kick.
+    public static void Play(FXEvent e, GameObject target = null, Vector2 direction = default)
     {
         FXSettings s = FXSettings.Instance;
         if (!s.masterEnabled) return;
@@ -37,6 +38,11 @@ public static class FX
         {
             Hitstop.Instance.Stop(c.hitstop);
         }
+
+        if (c.cameraKick != 0f && s.cameraKick.enabled && CameraKick.Instance != null)
+        {
+            CameraKick.Instance.Kick(direction, c.cameraKick);
+        }
     }
 
     // should set up the fx object automatically
@@ -47,6 +53,7 @@ public static class FX
         Object.DontDestroyOnLoad(root);
         root.AddComponent<SFXPlayer>();
         root.AddComponent<Hitstop>();
+        root.AddComponent<CameraKick>();
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;

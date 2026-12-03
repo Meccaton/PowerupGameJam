@@ -75,7 +75,7 @@ public class FXSettingsEditor : Editor
         int i = 0;
         foreach (FXEvent e in Enum.GetValues(typeof(FXEvent)))
         {
-            if (GUILayout.Button(e.ToString())) FX.Play(e, player);
+            if (GUILayout.Button(e.ToString())) FX.Play(e, player, UnityEngine.Random.insideUnitCircle.normalized);
             if (++i % 3 == 0) { EditorGUILayout.EndHorizontal(); EditorGUILayout.BeginHorizontal(); }
         }
         EditorGUILayout.EndHorizontal();

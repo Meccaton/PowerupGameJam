@@ -140,6 +140,7 @@ public class PlayerController : MonoBehaviour
                 shootDirection.Normalize();
 
                 rb.linearVelocity = shootDirection * bulletSpeed;
+                FX.Play(FXEvent.PlayerShoot, gameObject, shootDirection);
             }
         }
     }
@@ -191,18 +192,18 @@ public class PlayerController : MonoBehaviour
         invincibleDuration = Time.time + postPosessionInvincibilityTimer;
     }
 
-    public void GetHit(float dmg)
+    public void GetHit(float dmg, Vector2 hitDirection = default)
     {
         if (canTakeDamage)
         {
             health -= dmg;
             healthBar.value = health;
-            FX.Play(FXEvent.PlayerHit, gameObject);
+            FX.Play(FXEvent.PlayerHit, gameObject, hitDirection);
 
             if (health <= 0 && alive)
             {
                 alive = false;
-                FX.Play(FXEvent.PlayerDeath, gameObject);
+                FX.Play(FXEvent.PlayerDeath, gameObject, hitDirection);
                 restartTimer = Time.time + deadTime;
             }
         }

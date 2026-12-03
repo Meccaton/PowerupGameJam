@@ -20,7 +20,6 @@ public class PlayerBulletBehavior : MonoBehaviour
 
     void Update()
     {
-        
     }
 
     private void OnTriggerEnter2D(Collider2D col)
@@ -28,10 +27,10 @@ public class PlayerBulletBehavior : MonoBehaviour
         if (col.CompareTag("Enemy"))
         {
             EnemyBehavior enemy = col.GetComponent<EnemyBehavior>();
-            if (enemy != null) 
+            if (enemy != null)
             {
-                bool isenemyDead = enemy.GetHit(damage);
-                if (isenemyDead) 
+                bool isenemyDead = enemy.GetHit(damage, GetComponent<Rigidbody2D>().linearVelocity);
+                if (isenemyDead)
                 {
                     scoreManager = FindAnyObjectByType<ScoreManager>();
                     scoreManager.AddScore(100);

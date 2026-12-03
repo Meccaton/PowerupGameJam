@@ -13,6 +13,7 @@ public enum FXEvent
     PlayerHit,
     PlayerDeath,
     Possession,
+    PlayerShoot,
 }
 
 [CreateAssetMenu(fileName = "FXSettings", menuName = "FX/FX Settings")]
@@ -28,6 +29,7 @@ public class FXSettings : ScriptableObject
     public ScreenShakeSettings screenShake = new ScreenShakeSettings();
     public HitSoundSettings hitSound = new HitSoundSettings();
     public HitstopSettings hitstop = new HitstopSettings();
+    public CameraKickSettings cameraKick = new CameraKickSettings();
 
     [Header("Events -> effects")]
     public FXEventTable events = new FXEventTable();
@@ -118,6 +120,20 @@ public class HitstopSettings
 }
 
 [Serializable]
+public class CameraKickSettings
+{
+    public bool enabled = true;
+    [Tooltip("Spring speed (Hz, steps/sec). Higher == snappier return.")]
+    [Range(1f, 20f)] public float frequency = 6f;
+    [Tooltip("1 == returns without overshoot, lower == springier wobble back.")]
+    [Range(0.1f, 1.5f)] public float dampingRatio = 0.55f;
+    [Tooltip("Cap on how far the camera can be kicked")]
+    [Range(0f, 2f)] public float maxOffset = 0.6f;
+    [Tooltip("Global multiplier on all kicks added by events")]
+    [Range(0f, 3f)] public float strengthScale = 1f;
+}
+
+[Serializable]
 public class FXEventConfig
 {
     public bool enabled = true;
@@ -126,25 +142,28 @@ public class FXEventConfig
     public bool hitSound = false;
     [Tooltip("Hitstop length in real seconds. 0 = none.")]
     [Range(0f, 0.3f)] public float hitstop = 0f;
+    [Range(-1f, 1f)] public float cameraKick = 0f;
 
     public FXEventConfig() { }
-    public FXEventConfig(bool hitFlash, float shakeTrauma, bool hitSound = false, float hitstop = 0f)
+    public FXEventConfig(bool hitFlash, float shakeTrauma, bool hitSound = false, float hitstop = 0f, float cameraKick = 0f)
     {
         this.hitFlash = hitFlash;
         this.shakeTrauma = shakeTrauma;
         this.hitSound = hitSound;
         this.hitstop = hitstop;
+        this.cameraKick = cameraKick;
     }
 }
 
 [Serializable]
 public class FXEventTable
 {
-    public FXEventConfig enemyHit = new FXEventConfig(true, 0.15f, true, 0.03f);
-    public FXEventConfig enemyKilled = new FXEventConfig(false, 0.3f, false, 0.06f);
-    public FXEventConfig playerHit = new FXEventConfig(true, 0.4f, true, 0.08f);
-    public FXEventConfig playerDeath = new FXEventConfig(false, 1f, false, 0.2f);
+    public FXEventConfig enemyHit = new FXEventConfig(true, 0.15f, true, 0.03f, 0.05f);
+    public FXEventConfig enemyKilled = new FXEventConfig(false, 0.3f, false, 0.06f, 0.1f);
+    public FXEventConfig playerHit = new FXEventConfig(true, 0.4f, true, 0.08f, 0.3f);
+    public FXEventConfig playerDeath = new FXEventConfig(false, 1f, false, 0.2f, 0.4f);
     public FXEventConfig possession = new FXEventConfig(false, 0.5f, false, 0.05f);
+    public FXEventConfig playerShoot = new FXEventConfig(false, 0f, false, 0f, -0.08f);
 
     public FXEventConfig Get(FXEvent e)
     {
@@ -155,6 +174,7 @@ public class FXEventTable
             case FXEvent.PlayerHit: return playerHit;
             case FXEvent.PlayerDeath: return playerDeath;
             case FXEvent.Possession: return possession;
+            case FXEvent.PlayerShoot: return playerShoot;
             default: return null;
         }
     }

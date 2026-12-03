@@ -18,7 +18,7 @@ public class EnemyBulletBehavior : MonoBehaviour
 
     void Update()
     {
-        
+
     }
 
     private void OnTriggerEnter2D(Collider2D col)
@@ -28,7 +28,7 @@ public class EnemyBulletBehavior : MonoBehaviour
             PlayerController pc = col.GetComponent<PlayerController>();
             if (pc != null)
             {
-                pc.GetHit(damage);
+                pc.GetHit(damage, GetComponent<Rigidbody2D>().linearVelocity);
                 Destroy(gameObject);
             }
         }

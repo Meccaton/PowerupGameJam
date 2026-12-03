@@ -34,9 +34,12 @@ public class ScreenShake : MonoBehaviour
         trauma = Mathf.Max(0f, trauma - s.decayPerSecond * Time.unscaledDeltaTime);
         float shake = (fx.masterEnabled && s.enabled) ? Mathf.Pow(trauma, s.exponent) : 0f;
 
+        // Directional kick
+        Vector3 kick = CameraKick.Offset;
+
         if (shake <= 0f)
         {
-            transform.localPosition = baseLocalPos;
+            transform.localPosition = baseLocalPos + kick;
             transform.localRotation = baseLocalRot;
             return;
         }
@@ -45,7 +48,7 @@ public class ScreenShake : MonoBehaviour
         Vector3 offset = new Vector3(Noise(seed, t), Noise(seed + 100f, t), 0f) * (s.maxOffset * shake);
         float angle = Noise(seed + 200f, t) * s.maxAngle * shake;
 
-        transform.localPosition = baseLocalPos + offset;
+        transform.localPosition = baseLocalPos + offset + kick;
         transform.localRotation = baseLocalRot * Quaternion.Euler(0f, 0f, angle);
     }
 

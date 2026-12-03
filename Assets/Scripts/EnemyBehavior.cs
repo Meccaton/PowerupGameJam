@@ -136,15 +136,15 @@ public class EnemyBehavior : MonoBehaviour
         Destroy(gameObject);
     }
 
-    public bool GetHit(float dmg)
+    public bool GetHit(float dmg, Vector2 hitDirection = default)
     {
         health -= dmg;
         healthBar.value = health;
-        FX.Play(FXEvent.EnemyHit, gameObject);
+        FX.Play(FXEvent.EnemyHit, gameObject, hitDirection);
 
         if (health <= 0f)
         {
-            FX.Play(FXEvent.EnemyKilled, gameObject);
+            FX.Play(FXEvent.EnemyKilled, gameObject, hitDirection);
             Destroy(gameObject);
             return true;
         }
