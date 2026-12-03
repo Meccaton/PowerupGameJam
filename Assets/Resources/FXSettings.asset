@@ -37,6 +37,12 @@ MonoBehaviour:
     enabled: 1
     timeScale: 0.287
     maxDuration: 0
+  cameraKick:
+    enabled: 1
+    frequency: 6
+    dampingRatio: 0.55
+    maxOffset: 0.6
+    strengthScale: 1
   events:
     enemyHit:
       enabled: 1
@@ -44,27 +50,39 @@ MonoBehaviour:
       shakeTrauma: 0.15
       hitSound: 1
       hitstop: 0.03
+      cameraKick: 0.05
     enemyKilled:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.3
       hitSound: 0
       hitstop: 0.06
+      cameraKick: 0.1
     playerHit:
       enabled: 1
       hitFlash: 1
       shakeTrauma: 0.4
       hitSound: 1
       hitstop: 0.1
+      cameraKick: 0.3
     playerDeath:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 1
       hitSound: 0
       hitstop: 0.2
+      cameraKick: 0.4
     possession:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.5
       hitSound: 0
       hitstop: 0.05
+      cameraKick: 0
+    playerShoot:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0
+      hitSound: 0
+      hitstop: 0
+      cameraKick: -0.56
