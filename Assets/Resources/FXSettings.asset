@@ -27,7 +27,11 @@ MonoBehaviour:
     traumaScale: 1
   hitSound:
     enabled: 1
-    clip: {fileID: 8300000, guid: d968e42dc21335b36a767462562dac8d, type: 3}
+    clips:
+    - {fileID: 8300000, guid: fd888edfd27e8d0c29a8b4554e5006e3, type: 3}
+    - {fileID: 8300000, guid: 6ae61bd423de46a179bca534a551aeb3, type: 3}
+    - {fileID: 8300000, guid: 78cd7778bc2a1908195b58980eec4f7b, type: 3}
+    avoidRepeat: 1
     mixerGroup: {fileID: 0}
     volume: 0.8
     pitchVariance: 0.1

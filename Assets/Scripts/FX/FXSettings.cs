@@ -96,8 +96,10 @@ public enum VoiceLimitMode
 public class HitSoundSettings
 {
     public bool enabled = true;
-    [Tooltip("impact sound")]
-    public AudioClip clip;
+    [Tooltip("Impact sfx picked from list")]
+    public AudioClip[] clips = new AudioClip[0];
+    [Tooltip("Avoid repeat playing sfx")]
+    public bool avoidRepeat = true;
     [Tooltip("Optional mixer group")]
     public AudioMixerGroup mixerGroup;
     [Range(0f, 1f)] public float volume = 0.8f;

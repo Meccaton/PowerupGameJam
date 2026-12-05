@@ -10,14 +10,17 @@ public class SFXPlayer : MonoBehaviour
     public static SFXPlayer Instance { get; private set; }
 
     private readonly List<AudioSource> voices = new List<AudioSource>();
+    private int lastClipIndex = -1;
 
     void Awake()
     {
         Instance = this;
 
         // preload audio clip
-        AudioClip clip = FXSettings.Instance.hitSound.clip;
-        if (clip != null) clip.LoadAudioData();
+        foreach (AudioClip clip in FXSettings.Instance.hitSound.clips)
+        {
+            if (clip != null) clip.LoadAudioData();
+        }
     }
 
     void OnDestroy()
@@ -28,13 +31,14 @@ public class SFXPlayer : MonoBehaviour
     public void PlayHit()
     {
         HitSoundSettings s = FXSettings.Instance.hitSound;
-        if (s.clip == null) return;
+        AudioClip clip = PickClip(s);
+        if (clip == null) return;
 
         AudioSource voice = GetVoice(s);
         // at the limit and set to drop new sounds
         if (voice == null) return;
 
-        voice.clip = s.clip;
+        voice.clip = clip;
         voice.outputAudioMixerGroup = s.mixerGroup;
         voice.volume = s.volume;
         // adjust pitch
@@ -42,22 +46,46 @@ public class SFXPlayer : MonoBehaviour
         voice.Play();
     }
 
+    // random from the list
+    //
+    private AudioClip PickClip(HitSoundSettings s) {
+        AudioClip[] clips = s.clips;
+        if (clips == null || clips.Length == 0) return null;
+        if (clips.Length == 1) return clips[0];
+
+        int index;
+        if (s.avoidRepeat && lastClipIndex >= 0 && lastClipIndex < clips.Length)
+        {
+            // pick from other clips, n-1 shift past last one
+            index = Random.Range(0, clips.Length - 1);
+            if (index >= lastClipIndex) index++;
+        }
+        else
+        {
+            index = Random.Range(0, clips.Length);
+        }
+
+        lastClipIndex = index;
+        return clips[index];
+    }
+
     private AudioSource GetVoice(HitSoundSettings s)
     {
         int max = Mathf.Max(1, s.maxVoices);
 
-        // Grow the pool lazily up to the limit.
+
+        // go through voices
         while (voices.Count < max)
         {
+            // add voice to pool
             AudioSource src = gameObject.AddComponent<AudioSource>();
             src.playOnAwake = false;
-            src.spatialBlend = 0f; // 2D
+            src.spatialBlend = 0f;
             voices.Add(src);
         }
 
 
-        // Prefer a voice that isn't playing. Only the first `max` voices count,
-        // so lowering maxVoices at runtime takes effect immediately.
+        // avoid playing voice that is already playing
         AudioSource oldest = null;
         // find oldest voice playing
         for (int i = 0; i < max; i++)
