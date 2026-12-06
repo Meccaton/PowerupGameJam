@@ -39,7 +39,7 @@ public class PosessionManager : MonoBehaviour
             PlayerController playerInfo = player.GetComponent<PlayerController>();
             GameObject db = Instantiate(deadBodyPrefab, player.transform.position, Quaternion.identity);
             DeadBodyInitializer dbinit = db.GetComponent<DeadBodyInitializer>();
-            dbinit.Initialize(player.transform.localScale, playerInfo.torso.GetComponent<Renderer>().material.color);
+            dbinit.Initialize(player.transform.localScale, playerInfo.leftLeg.GetComponent<Renderer>().material.color);
 
             scoreManager.IncrementMultiplier();
             scoreManager.AddScore(100);

@@ -36,7 +36,7 @@ public class PlayerBulletBehavior : MonoBehaviour
                     scoreManager.AddScore(100);
                     GameObject db = Instantiate(deadBodyPrefab, enemy.transform.position, Quaternion.identity);
                     DeadBodyInitializer dbinit = db.GetComponent<DeadBodyInitializer>();
-                    dbinit.Initialize(enemy.size, enemy.torso.GetComponent<Renderer>().material.color);
+                    dbinit.Initialize(enemy.size, enemy.leftLeg.GetComponent<Renderer>().material.color);
                 }
                 Destroy(gameObject);
             }

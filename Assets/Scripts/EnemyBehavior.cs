@@ -24,7 +24,9 @@ public class EnemyBehavior : MonoBehaviour
     private float scaleModifier;
 
     public GameObject bullet;
-    public GameObject torso;
+    //public GameObject torso;
+    public GameObject leftLeg;
+    public GameObject rightLeg;
     public Transform animatedSprite;
     public Transform head;
     private Transform pc;
@@ -42,7 +44,9 @@ public class EnemyBehavior : MonoBehaviour
         bulletDamage = bd;
         bulletDuration = bdur;
         numChanges = nc;
-        torso.GetComponent<Renderer>().material.color = c;
+        //torso.GetComponent<Renderer>().material.color = c;
+        leftLeg.GetComponent<Renderer>().material.color = c;
+        rightLeg.GetComponent<Renderer>().material.color = c;
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
     }
@@ -137,7 +141,7 @@ public class EnemyBehavior : MonoBehaviour
         FX.Play(FXEvent.HeadExplode, h != null ? h.gameObject : gameObject, hitDirection);
 
         PosessionManager.pm.TriggerPosession(gameObject.transform.position, moveSpeed, maxHealth,
-            bulletSpeed, fireRate, bulletDamage, size, torso.GetComponent<Renderer>().material.color);
+            bulletSpeed, fireRate, bulletDamage, size, leftLeg.GetComponent<Renderer>().material.color);
         Destroy(gameObject);
     }
 

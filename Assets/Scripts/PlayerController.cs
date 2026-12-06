@@ -26,7 +26,9 @@ public class PlayerController : MonoBehaviour
     public GameObject headProjectile;
     public GameObject headModel;
     public GameObject deadBody;
-    public GameObject torso;
+    //public GameObject torso;
+    public GameObject leftLeg;
+    public GameObject rightLeg;
     //public TimerManager timerManager;
     public ScoreManager scoreManager;
     private bool canFireHead;
@@ -47,7 +49,9 @@ public class PlayerController : MonoBehaviour
         shootCooldown = 1.0f / fireRate;
         bulletDamage = bd;
         gameObject.transform.localScale = s;
-        torso.GetComponent<Renderer>().material.color = c;
+        //torso.GetComponent<Renderer>().material.color = c;
+        leftLeg.GetComponent<Renderer>().material.color = c;
+        rightLeg.GetComponent<Renderer>().material.color = c;
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
     }

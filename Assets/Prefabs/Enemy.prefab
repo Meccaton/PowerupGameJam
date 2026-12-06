@@ -167,8 +167,10 @@ MonoBehaviour:
   bulletDamage: 1
   bulletDuration: 5
   bullet: {fileID: 1830785944531837964, guid: b4f05d205d3d67542997572a5ad8fe8f, type: 3}
-  torso: {fileID: 2959435525213326285}
+  leftLeg: {fileID: 0}
+  rightLeg: {fileID: 0}
   animatedSprite: {fileID: 5461749130130244453}
+  head: {fileID: 0}
 --- !u!61 &3662213716363758869
 BoxCollider2D:
   m_ObjectHideFlags: 0
