@@ -26,6 +26,7 @@ public enum SoundId
     None = 0,
     Hit = 1,   // values match the old "hitSound" checkbox (0/1) so existing settings carry over
     Shoot = 2,
+    HeadSwap = 3,
 }
 
 // mix group bus, each has own volume,mixer group, voices
@@ -38,9 +39,9 @@ public enum SoundBus
 // Which way an event's particle prefab sprays (it sprays along its local +X).
 public enum ParticleDirection
 {
-    AgainstHit, // back toward where the hit came from
-    AlongHit,   // the way the bullet / attack was travelling
-    Fixed,      // unrotated (prefab's own +X); use for radial bursts
+    AgainstHit,
+    AlongHit,
+    Fixed,
 }
 
 [CreateAssetMenu(fileName = "FXSettings", menuName = "FX/FX Settings")]
@@ -56,6 +57,7 @@ public class FXSettings : ScriptableObject
     public ScreenShakeSettings screenShake = new ScreenShakeSettings();
     public SoundSettings hitSound = new SoundSettings();
     public SoundSettings shootSound = new SoundSettings { volume = 0.6f, maxVoices = 6 };
+    public SoundSettings headSwapSound = new SoundSettings { volume = 0.9f, maxVoices = 2 };
     public SoundMixSettings soundMix = new SoundMixSettings();
     public HitstopSettings hitstop = new HitstopSettings();
     public CameraKickSettings cameraKick = new CameraKickSettings();
@@ -70,6 +72,7 @@ public class FXSettings : ScriptableObject
         {
             case SoundId.Hit: return hitSound;
             case SoundId.Shoot: return shootSound;
+            case SoundId.HeadSwap: return headSwapSound;
             default: return null;
         }
     }
@@ -231,7 +234,7 @@ public class FXEventTable
     public FXEventConfig enemyKilled = new FXEventConfig(false, 0.3f, SoundId.None, 0.06f, 0.1f);
     public FXEventConfig playerHit = new FXEventConfig(true, 0.4f, SoundId.Hit, 0.08f, 0.3f);
     public FXEventConfig playerDeath = new FXEventConfig(false, 1f, SoundId.None, 0.2f, 0.4f);
-    public FXEventConfig possession = new FXEventConfig(false, 0.5f, SoundId.None, 0.05f);
+    public FXEventConfig possession = new FXEventConfig(false, 0.5f, SoundId.HeadSwap, 0.05f);
     public FXEventConfig playerShoot = new FXEventConfig(false, 0f, SoundId.Shoot, 0f, -0.08f);
     public FXEventConfig headExplode = new FXEventConfig(false, 0.35f, SoundId.Hit, 0.06f);
     public FXEventConfig enemyShoot = new FXEventConfig(false, 0f, SoundId.Shoot) { soundBus = SoundBus.Enemy };

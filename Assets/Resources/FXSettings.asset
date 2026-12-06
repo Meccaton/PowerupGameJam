@@ -49,6 +49,18 @@ MonoBehaviour:
     pitchVariance: 0.1
     maxVoices: 6
     whenFull: 0
+  headSwapSound:
+    enabled: 1
+    clips:
+    - {fileID: 8300000, guid: c9204007a9a05b08880cb1a5d8fe1be5, type: 3}
+    - {fileID: 8300000, guid: 0cfa32eb14f4b3a2aaef385cc8aeaf3d, type: 3}
+    - {fileID: 8300000, guid: 52611fe0bbc283624b5b1a2aa6bedb37, type: 3}
+    avoidRepeat: 1
+    mixerGroup: {fileID: 0}
+    volume: 0.9
+    pitchVariance: 0.1
+    maxVoices: 2
+    whenFull: 0
   soundMix:
     masterVolume: 1
     playerVolume: 1
@@ -112,7 +124,7 @@ MonoBehaviour:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.5
-      sound: 0
+      sound: 3
       soundBus: 0
       hitstop: 0.05
       cameraKick: 0
