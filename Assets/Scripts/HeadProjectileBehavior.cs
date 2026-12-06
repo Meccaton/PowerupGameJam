@@ -33,7 +33,7 @@ public class HeadProjectileBehavior : MonoBehaviour
             {
                 if(enemy.health <= enemy.maxHealth / 2)
                 {
-                    enemy.TriggerPosession();
+                    enemy.TriggerPosession(GetComponent<Rigidbody2D>().linearVelocity);
                     pc.TriggerPosession();
                     Destroy(gameObject);
                 }

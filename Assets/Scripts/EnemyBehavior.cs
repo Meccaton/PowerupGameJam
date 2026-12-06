@@ -26,6 +26,7 @@ public class EnemyBehavior : MonoBehaviour
     public GameObject bullet;
     public GameObject torso;
     public Transform animatedSprite;
+    public Transform head;
     private Transform pc;
     private Animator animator;
 
@@ -45,7 +46,7 @@ public class EnemyBehavior : MonoBehaviour
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
     }
-    
+
     void Start()
     {
         pc = GameObject.FindGameObjectWithTag("Player").transform;
@@ -129,9 +130,12 @@ public class EnemyBehavior : MonoBehaviour
         }
     }
 
-    public void TriggerPosession()
+    public void TriggerPosession(Vector2 hitDirection = default)
     {
-        PosessionManager.pm.TriggerPosession(gameObject.transform.position, moveSpeed, maxHealth, 
+        Transform h = head != null ? head : FindChild(transform, "Head");
+        FX.Play(FXEvent.HeadExplode, h != null ? h.gameObject : gameObject, hitDirection);
+
+        PosessionManager.pm.TriggerPosession(gameObject.transform.position, moveSpeed, maxHealth,
             bulletSpeed, fireRate, bulletDamage, size, torso.GetComponent<Renderer>().material.color);
         Destroy(gameObject);
     }
@@ -149,6 +153,16 @@ public class EnemyBehavior : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    // should really stick this somewhere more gneral, static lib
+    private static Transform FindChild(Transform parent, string name)
+    {
+        foreach (Transform child in parent.GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name == name) return child;
+        }
+        return null;
     }
 
     public void PlayWalkingAnimation()

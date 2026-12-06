@@ -44,6 +44,7 @@ public class FXSettingsEditor : Editor
                 AssetDatabase.SaveAssets();
             }
         }
+        FXParticlePrefabs.EnsureDefaults(asset);
         return asset;
     }
 

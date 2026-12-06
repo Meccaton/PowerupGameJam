@@ -43,6 +43,20 @@ public static class FX
         {
             CameraKick.Instance.Kick(direction, c.cameraKick);
         }
+
+        if (c.particles != null && s.particles.enabled && target != null)
+        {
+            // find spray direction
+            // MOVE THIS SOMEWHERE ELSE???
+            Vector2 sprayDir;
+            switch (c.particleDirection)
+            {
+                case ParticleDirection.AgainstHit: sprayDir = -direction; break;
+                case ParticleDirection.AlongHit: sprayDir = direction; break;
+                default: sprayDir = Vector2.zero; break;
+            }
+            ParticleFX.Spawn(c.particles, target.transform.position, sprayDir);
+        }
     }
 
     // should set up the fx object automatically

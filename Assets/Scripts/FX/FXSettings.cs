@@ -14,6 +14,15 @@ public enum FXEvent
     PlayerDeath,
     Possession,
     PlayerShoot,
+    HeadExplode,
+}
+
+// Which way an event's particle prefab sprays (it sprays along its local +X).
+public enum ParticleDirection
+{
+    AgainstHit, // back toward where the hit came from
+    AlongHit,   // the way the bullet / attack was travelling
+    Fixed,      // unrotated (prefab's own +X); use for radial bursts
 }
 
 [CreateAssetMenu(fileName = "FXSettings", menuName = "FX/FX Settings")]
@@ -30,6 +39,7 @@ public class FXSettings : ScriptableObject
     public HitSoundSettings hitSound = new HitSoundSettings();
     public HitstopSettings hitstop = new HitstopSettings();
     public CameraKickSettings cameraKick = new CameraKickSettings();
+    public ParticleSettings particles = new ParticleSettings();
 
     [Header("Events -> effects")]
     public FXEventTable events = new FXEventTable();
@@ -136,6 +146,12 @@ public class CameraKickSettings
 }
 
 [Serializable]
+public class ParticleSettings
+{
+    public bool enabled = true;
+}
+
+[Serializable]
 public class FXEventConfig
 {
     public bool enabled = true;
@@ -145,6 +161,9 @@ public class FXEventConfig
     [Tooltip("Hitstop length in real seconds. 0 = none.")]
     [Range(0f, 0.3f)] public float hitstop = 0f;
     [Range(-1f, 1f)] public float cameraKick = 0f;
+    [Tooltip("Particle prefab spawned at target")]
+    public GameObject particles;
+    public ParticleDirection particleDirection = ParticleDirection.AgainstHit;
 
     public FXEventConfig() { }
     public FXEventConfig(bool hitFlash, float shakeTrauma, bool hitSound = false, float hitstop = 0f, float cameraKick = 0f)
@@ -166,6 +185,7 @@ public class FXEventTable
     public FXEventConfig playerDeath = new FXEventConfig(false, 1f, false, 0.2f, 0.4f);
     public FXEventConfig possession = new FXEventConfig(false, 0.5f, false, 0.05f);
     public FXEventConfig playerShoot = new FXEventConfig(false, 0f, false, 0f, -0.08f);
+    public FXEventConfig headExplode = new FXEventConfig(false, 0.35f, true, 0.06f);
 
     public FXEventConfig Get(FXEvent e)
     {
@@ -177,6 +197,7 @@ public class FXEventTable
             case FXEvent.PlayerDeath: return playerDeath;
             case FXEvent.Possession: return possession;
             case FXEvent.PlayerShoot: return playerShoot;
+            case FXEvent.HeadExplode: return headExplode;
             default: return null;
         }
     }

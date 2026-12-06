@@ -47,6 +47,8 @@ MonoBehaviour:
     dampingRatio: 0.55
     maxOffset: 0.6
     strengthScale: 1
+  particles:
+    enabled: 1
   events:
     enemyHit:
       enabled: 1
@@ -55,6 +57,8 @@ MonoBehaviour:
       hitSound: 1
       hitstop: 0.03
       cameraKick: 0.05
+      particles: {fileID: 2314423749837678345, guid: a9ff64f27a48adf08973fb957649da22, type: 3}
+      particleDirection: 0
     enemyKilled:
       enabled: 1
       hitFlash: 0
@@ -62,6 +66,8 @@ MonoBehaviour:
       hitSound: 0
       hitstop: 0.06
       cameraKick: 0.1
+      particles: {fileID: 0}
+      particleDirection: 0
     playerHit:
       enabled: 1
       hitFlash: 1
@@ -69,6 +75,8 @@ MonoBehaviour:
       hitSound: 1
       hitstop: 0.1
       cameraKick: 0.3
+      particles: {fileID: 2314423749837678345, guid: a9ff64f27a48adf08973fb957649da22, type: 3}
+      particleDirection: 0
     playerDeath:
       enabled: 1
       hitFlash: 0
@@ -76,6 +84,8 @@ MonoBehaviour:
       hitSound: 0
       hitstop: 0.2
       cameraKick: 0.4
+      particles: {fileID: 0}
+      particleDirection: 0
     possession:
       enabled: 1
       hitFlash: 0
@@ -83,6 +93,8 @@ MonoBehaviour:
       hitSound: 0
       hitstop: 0.05
       cameraKick: 0
+      particles: {fileID: 0}
+      particleDirection: 0
     playerShoot:
       enabled: 1
       hitFlash: 0
@@ -90,3 +102,14 @@ MonoBehaviour:
       hitSound: 0
       hitstop: 0
       cameraKick: -0.56
+      particles: {fileID: 0}
+      particleDirection: 0
+    headExplode:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0.35
+      hitSound: 1
+      hitstop: 0.06
+      cameraKick: 0
+      particles: {fileID: 1590314958497247213, guid: a1366d9ad4ceaa69e9c74f0c4534f887, type: 3}
+      particleDirection: 2
