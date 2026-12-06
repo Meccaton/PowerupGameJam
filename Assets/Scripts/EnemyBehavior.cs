@@ -126,6 +126,7 @@ public class EnemyBehavior : MonoBehaviour
                 Vector2 bulletDirection = aimDirection.normalized;
                 Vector2 velocity = bulletDirection * bulletSpeed;
                 rb.linearVelocity = velocity;
+                FX.Play(FXEvent.EnemyShoot, gameObject, bulletDirection);
             }
         }
     }

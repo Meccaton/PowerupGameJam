@@ -29,9 +29,9 @@ public static class FX
             ScreenShake.AddTrauma(c.shakeTrauma * s.screenShake.traumaScale);
         }
 
-        if (c.hitSound && s.hitSound.enabled && SFXPlayer.Instance != null)
+        if (c.sound != SoundId.None && SFXPlayer.Instance != null)
         {
-            SFXPlayer.Instance.PlayHit();
+            SFXPlayer.Instance.Play(c.sound, c.soundBus);
         }
 
         if (c.hitstop > 0f && s.hitstop.enabled && Hitstop.Instance != null)
@@ -80,8 +80,8 @@ public static class FX
         AttachToCamera();
     }
 
-    // ScreenShake offsets the camera's *local* transform, so the camera should
-    // be a child of whatever follows the player (here: CameraCarrier).
+    // ScreenShake offsets camera local transform, so the camera should
+    // be a child of whatever follows the player (CameraCarrier).
     private static void AttachToCamera()
     {
         Camera cam = Camera.main;

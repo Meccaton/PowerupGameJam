@@ -37,6 +37,24 @@ MonoBehaviour:
     pitchVariance: 0.1
     maxVoices: 4
     whenFull: 0
+  shootSound:
+    enabled: 1
+    clips:
+    - {fileID: 8300000, guid: 41f6f57f41a7adca99365846244d5cf0, type: 3}
+    - {fileID: 8300000, guid: 16d3ee302ddeb9c73b4d9433c117f021, type: 3}
+    - {fileID: 8300000, guid: 1abcdb83e3527f2ed83ff07bb5849612, type: 3}
+    avoidRepeat: 1
+    mixerGroup: {fileID: 0}
+    volume: 0.6
+    pitchVariance: 0.1
+    maxVoices: 6
+    whenFull: 0
+  soundMix:
+    masterVolume: 1
+    playerVolume: 1
+    enemyVolume: 0.45
+    playerMixerGroup: {fileID: 0}
+    enemyMixerGroup: {fileID: 0}
   hitstop:
     enabled: 1
     timeScale: 0.287
@@ -54,7 +72,8 @@ MonoBehaviour:
       enabled: 1
       hitFlash: 1
       shakeTrauma: 0.15
-      hitSound: 1
+      sound: 1
+      soundBus: 0
       hitstop: 0.03
       cameraKick: 0.05
       particles: {fileID: 2314423749837678345, guid: a9ff64f27a48adf08973fb957649da22, type: 3}
@@ -63,7 +82,8 @@ MonoBehaviour:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.3
-      hitSound: 0
+      sound: 0
+      soundBus: 0
       hitstop: 0.06
       cameraKick: 0.1
       particles: {fileID: 0}
@@ -72,7 +92,8 @@ MonoBehaviour:
       enabled: 1
       hitFlash: 1
       shakeTrauma: 0.4
-      hitSound: 1
+      sound: 1
+      soundBus: 0
       hitstop: 0.1
       cameraKick: 0.3
       particles: {fileID: 2314423749837678345, guid: a9ff64f27a48adf08973fb957649da22, type: 3}
@@ -81,7 +102,8 @@ MonoBehaviour:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 1
-      hitSound: 0
+      sound: 0
+      soundBus: 0
       hitstop: 0.2
       cameraKick: 0.4
       particles: {fileID: 0}
@@ -90,7 +112,8 @@ MonoBehaviour:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.5
-      hitSound: 0
+      sound: 0
+      soundBus: 0
       hitstop: 0.05
       cameraKick: 0
       particles: {fileID: 0}
@@ -99,7 +122,8 @@ MonoBehaviour:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0
-      hitSound: 0
+      sound: 2
+      soundBus: 0
       hitstop: 0
       cameraKick: -0.56
       particles: {fileID: 0}
@@ -108,8 +132,19 @@ MonoBehaviour:
       enabled: 1
       hitFlash: 0
       shakeTrauma: 0.35
-      hitSound: 1
+      sound: 1
+      soundBus: 0
       hitstop: 0.06
       cameraKick: 0
       particles: {fileID: 1590314958497247213, guid: a1366d9ad4ceaa69e9c74f0c4534f887, type: 3}
       particleDirection: 2
+    enemyShoot:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0
+      sound: 2
+      soundBus: 1
+      hitstop: 0
+      cameraKick: 0
+      particles: {fileID: 0}
+      particleDirection: 0
