@@ -27,6 +27,7 @@ public class EnemyBehavior : MonoBehaviour
     //public GameObject torso;
     public GameObject leftLeg;
     public GameObject rightLeg;
+    public GameObject animatedArm;
     public Transform animatedSprite;
     public Transform head;
     private Transform pc;
@@ -47,6 +48,7 @@ public class EnemyBehavior : MonoBehaviour
         //torso.GetComponent<Renderer>().material.color = c;
         leftLeg.GetComponent<Renderer>().material.color = c;
         rightLeg.GetComponent<Renderer>().material.color = c;
+        animatedArm.GetComponent<Renderer>().material.color = c;
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
     }

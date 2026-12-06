@@ -29,6 +29,8 @@ public class PlayerController : MonoBehaviour
     //public GameObject torso;
     public GameObject leftLeg;
     public GameObject rightLeg;
+    public GameObject animatedArm;
+    public Transform animatedArmHolder;
     //public TimerManager timerManager;
     public ScoreManager scoreManager;
     private bool canFireHead;
@@ -52,6 +54,7 @@ public class PlayerController : MonoBehaviour
         //torso.GetComponent<Renderer>().material.color = c;
         leftLeg.GetComponent<Renderer>().material.color = c;
         rightLeg.GetComponent<Renderer>().material.color = c;
+        animatedArm.GetComponent<Renderer>().material.color = c;
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
     }
@@ -74,6 +77,7 @@ public class PlayerController : MonoBehaviour
         if (alive)
         {
             MovementController();
+            AimController();
             ShooterController();
             PosessionController();
         }
@@ -117,6 +121,20 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    private void AimController()
+    {
+        Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector2 aimDirection = (Vector2)(mousePos - animatedArmHolder.position);
+
+        if(aimDirection.sqrMagnitude < .0001f)
+        {
+            return;
+        }
+
+        float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+        animatedArmHolder.rotation = Quaternion.Euler(0f, 0f, angle);
+    }
+
     private void ShooterController()
     {
         if (Input.GetMouseButton(0))
@@ -129,7 +147,7 @@ public class PlayerController : MonoBehaviour
             {
                 shootCooldownTimestamp = Time.time + shootCooldown;
 
-                GameObject b = Instantiate(bullet, transform.position, Quaternion.identity);
+                GameObject b = Instantiate(bullet, animatedArmHolder.Find("FiringPoint").position, Quaternion.identity);
 
                 PlayerBulletBehavior pbb = b.GetComponent<PlayerBulletBehavior>();
                 if (pbb != null)
