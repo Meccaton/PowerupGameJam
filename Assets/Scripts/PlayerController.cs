@@ -31,6 +31,8 @@ public class PlayerController : MonoBehaviour
     public GameObject rightLeg;
     public GameObject animatedArm;
     public Transform animatedArmHolder;
+    public GameObject rightGun;
+    public GameObject leftGun;
     //public TimerManager timerManager;
     public ScoreManager scoreManager;
     private bool canFireHead;
@@ -133,6 +135,16 @@ public class PlayerController : MonoBehaviour
 
         float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
         animatedArmHolder.rotation = Quaternion.Euler(0f, 0f, angle);
+        if(angle <= 90 && angle >= -90 && !rightGun.activeInHierarchy)
+        {
+            rightGun.SetActive(true);
+            leftGun.SetActive(false);
+        }
+        else if((angle > 90 || angle < -90) && !leftGun.activeInHierarchy)
+        {
+            leftGun.SetActive(true);
+            rightGun.SetActive(false);
+        }
     }
 
     private void ShooterController()

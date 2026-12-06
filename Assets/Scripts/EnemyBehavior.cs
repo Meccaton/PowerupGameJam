@@ -29,6 +29,8 @@ public class EnemyBehavior : MonoBehaviour
     public GameObject rightLeg;
     public GameObject animatedArm;
     public Transform animatedArmHolder;
+    public GameObject rightGun;
+    public GameObject leftGun;
     public Transform animatedSprite;
     public Transform head;
     private Transform pc;
@@ -124,6 +126,16 @@ public class EnemyBehavior : MonoBehaviour
 
         float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
         animatedArmHolder.rotation = Quaternion.Euler(0f, 0f, angle);
+        if (angle <= 90 && angle >= -90 && !rightGun.activeInHierarchy)
+        {
+            rightGun.SetActive(true);
+            leftGun.SetActive(false);
+        }
+        else if ((angle > 90 || angle < -90) && !leftGun.activeInHierarchy)
+        {
+            leftGun.SetActive(true);
+            rightGun.SetActive(false);
+        }
     }
 
     private void ShootController()
