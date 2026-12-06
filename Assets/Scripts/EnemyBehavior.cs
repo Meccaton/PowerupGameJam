@@ -28,6 +28,7 @@ public class EnemyBehavior : MonoBehaviour
     public GameObject leftLeg;
     public GameObject rightLeg;
     public GameObject animatedArm;
+    public Transform animatedArmHolder;
     public Transform animatedSprite;
     public Transform head;
     private Transform pc;
@@ -80,6 +81,7 @@ public class EnemyBehavior : MonoBehaviour
     void Update()
     {
         MoveController();
+        AimController();
         ShootController();
     }
 
@@ -106,6 +108,24 @@ public class EnemyBehavior : MonoBehaviour
         }
     }
 
+    private void AimController()
+    {
+        if(pc == null)
+        {
+            return;
+        }
+
+        Vector2 aimDirection = (Vector2)(pc.position - animatedArmHolder.position);
+
+        if(aimDirection.sqrMagnitude < .0001f)
+        {
+            return;
+        }
+
+        float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+        animatedArmHolder.rotation = Quaternion.Euler(0f, 0f, angle);
+    }
+
     private void ShootController()
     {
         if(Vector2.Distance(pc.transform.position, gameObject.transform.position) <= shootRange)
@@ -120,7 +140,7 @@ public class EnemyBehavior : MonoBehaviour
 
                 Vector2 aimDirection = (pc.position - transform.position).normalized;
 
-                GameObject b = Instantiate(bullet, transform.position, Quaternion.identity);
+                GameObject b = Instantiate(bullet, animatedArmHolder.Find("FiringPoint").position, Quaternion.identity);
 
                 EnemyBulletBehavior ebb = b.GetComponent<EnemyBulletBehavior>();
                 if (ebb != null)
