@@ -1,10 +1,14 @@
+using System.Collections;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+//using UnityEngine.UIElements;
 
 public class PlayerController : MonoBehaviour
 {
+    public bool animatedHeadThrow = false;
+
     public float speed = 1.0f;
 
     public float maxHealth = 5f;
@@ -21,6 +25,11 @@ public class PlayerController : MonoBehaviour
     private float shootCooldownTimestamp;
 
     public float headShootSpeed = 15.0f;
+
+    public GameObject liveActivePlayer;
+    public GameObject[] headThrowFrames;
+    public float headThrowFrameTime = .15f;
+    private bool isThrowing;
 
     public GameObject bullet;
     public GameObject headProjectile;
@@ -40,6 +49,19 @@ public class PlayerController : MonoBehaviour
     private float deadTime = 5.0f;
     private float restartTimer;
     private Animator animator;
+    public Color bodyColor = Color.white;
+    private Renderer[] bodyColorRenderers;
+    public Transform throwAnimationHolder;
+
+    private void Awake()
+    {
+        ColorBodyParts[] parts = GetComponentsInChildren<ColorBodyParts>(true);
+        bodyColorRenderers = new Renderer[parts.Length];
+        for(int i = 0; i < parts.Length; i++)
+        {
+            bodyColorRenderers[i] = parts[i].GetComponent<Renderer>();
+        }
+    }
 
     public void Initialize(float ms, float mh, float bs, float fr, float bd, Vector3 s, Color c)
     {
@@ -54,9 +76,10 @@ public class PlayerController : MonoBehaviour
         bulletDamage = bd;
         gameObject.transform.localScale = s;
         //torso.GetComponent<Renderer>().material.color = c;
-        leftLeg.GetComponent<Renderer>().material.color = c;
-        rightLeg.GetComponent<Renderer>().material.color = c;
-        animatedArm.GetComponent<Renderer>().material.color = c;
+        //leftLeg.GetComponent<Renderer>().material.color = c;
+        //rightLeg.GetComponent<Renderer>().material.color = c;
+        //animatedArm.GetComponent<Renderer>().material.color = c;
+        SetBodyColor(c);
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
     }
@@ -70,28 +93,31 @@ public class PlayerController : MonoBehaviour
         canTakeDamage = true;
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
-
+        SetBodyColor(bodyColor);
         animator = GetComponentInChildren<Animator>();
     }
 
     void Update()
     {
-        if (alive)
+        if (!alive)
+        {
+            transform.rotation = Quaternion.Euler(0, 0, -90f);
+            if(Time.time > restartTimer)
+            {
+                SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            }
+        }
+        else if (!isThrowing)
         {
             MovementController();
             AimController();
             ShooterController();
             PosessionController();
         }
-        else
+
+        if (Time.time > invincibleDuration)
         {
-            gameObject.transform.rotation = Quaternion.Euler(0, 0, -90f);
-            if (Time.time > restartTimer && !alive)
-            {
-                //timerManager.ResetTimer();
-                string currentSceneName = SceneManager.GetActiveScene().name;
-                SceneManager.LoadScene(currentSceneName);
-            }
+            canTakeDamage = true;
         }
     }
 
@@ -183,31 +209,36 @@ public class PlayerController : MonoBehaviour
     {
         if (Input.GetMouseButtonDown(1))
         {
-            if (canFireHead)
+            if (animatedHeadThrow)
             {
-                canFireHead = false;
-                headModel.SetActive(false);
-                GameObject hp = Instantiate(headProjectile, headModel.transform.position, Quaternion.identity);
-                Rigidbody2D rb = hp.GetComponent<Rigidbody2D>();
-
-                Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-                Vector2 shootDirection = (Vector2)(mouseWorld - headModel.transform.position);
-                shootDirection.Normalize();
-
-                //Vector3 shootDirection = Input.mousePosition;
-                //shootDirection.z = 0.0f;
-                //shootDirection = Camera.main.ScreenToWorldPoint(shootDirection);
-                //shootDirection = shootDirection - headModel.transform.position;
-                //shootDirection = shootDirection.normalized;
-                //Vector2 vel = shootDirection * headShootSpeed;
-
-                rb.linearVelocity = shootDirection * headShootSpeed;
+                if(canFireHead && !isThrowing)
+                {
+                    StartCoroutine(HeadThrowRoutine());
+                }
             }
-        }
+            else
+            {
+                if (canFireHead)
+                {
+                    canFireHead = false;
+                    headModel.SetActive(false);
+                    GameObject hp = Instantiate(headProjectile, headModel.transform.position, Quaternion.identity);
+                    Rigidbody2D rb = hp.GetComponent<Rigidbody2D>();
 
-        if(Time.time > invincibleDuration)
-        {
-            canTakeDamage = true;
+                    Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+                    Vector2 shootDirection = (Vector2)(mouseWorld - headModel.transform.position);
+                    shootDirection.Normalize();
+
+                    //Vector3 shootDirection = Input.mousePosition;
+                    //shootDirection.z = 0.0f;
+                    //shootDirection = Camera.main.ScreenToWorldPoint(shootDirection);
+                    //shootDirection = shootDirection - headModel.transform.position;
+                    //shootDirection = shootDirection.normalized;
+                    //Vector2 vel = shootDirection * headShootSpeed;
+
+                    rb.linearVelocity = shootDirection * headShootSpeed;
+                }
+            }
         }
     }
 
@@ -243,6 +274,15 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    public void SetBodyColor(Color c)
+    {
+        bodyColor = c;
+        foreach(Renderer r in bodyColorRenderers)
+        {
+            r.material.color = c;
+        }
+    }
+
     public void PlayWalkingAnimation()
     {
         animator.SetBool("isWalking", true);
@@ -251,5 +291,53 @@ public class PlayerController : MonoBehaviour
     public void StopWalkingAnimation()
     {
         animator.SetBool("isWalking", false);
+    }
+
+    private IEnumerator HeadThrowRoutine()
+    {
+        isThrowing = true;
+        canFireHead = false;
+        PosessionManager.pm.enemiesFrozen = true;
+        StopWalkingAnimation();
+
+        Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        Vector2 dir = ((Vector2)(mousePos - headModel.transform.position)).normalized;
+
+        if (dir.x < 0)
+        {
+            Vector3 s = throwAnimationHolder.localScale;
+            s.x = -1;
+            throwAnimationHolder.localScale = s;
+        }
+        else
+        {
+            Vector3 s = throwAnimationHolder.localScale;
+            s.x = 1;
+            throwAnimationHolder.localScale = s;
+        }
+
+        liveActivePlayer.SetActive(false);
+        int i = 0;
+        GameObject finalFrame = headThrowFrames[headThrowFrames.Length - 1];
+        foreach (GameObject frame in headThrowFrames)
+        {
+            frame.SetActive(true);
+            yield return new WaitForSeconds(headThrowFrameTime);
+            if(i < 3)
+            {
+                frame.SetActive(false);
+            }
+            i++;
+        }
+
+        GameObject hp = Instantiate(headProjectile, headModel.transform.position, Quaternion.identity);
+        hp.GetComponent<Rigidbody2D>().linearVelocity = dir * headShootSpeed;
+
+        yield return new WaitUntil(() => hp == null);
+
+        PosessionManager.pm.enemiesFrozen = false;
+        isThrowing = false;
+        finalFrame.SetActive(false);
+        liveActivePlayer.SetActive(true);
     }
 }

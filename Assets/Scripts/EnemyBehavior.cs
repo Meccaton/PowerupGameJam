@@ -82,6 +82,12 @@ public class EnemyBehavior : MonoBehaviour
 
     void Update()
     {
+        if(PosessionManager.pm != null && PosessionManager.pm.enemiesFrozen)
+        {
+            StopWalkingAnimation();
+            return;
+        }
+
         MoveController();
         AimController();
         ShootController();

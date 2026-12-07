@@ -1779,6 +1779,10 @@ PrefabInstance:
       propertyPath: scoreManager
       value: 
       objectReference: {fileID: 171760811}
+    - target: {fileID: 254876032200188549, guid: fab506ee28ffb3a4ea09e806b751e75c, type: 3}
+      propertyPath: animatedHeadThrow
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 2051943784522359814, guid: fab506ee28ffb3a4ea09e806b751e75c, type: 3}
       propertyPath: m_Name
       value: Player V2
