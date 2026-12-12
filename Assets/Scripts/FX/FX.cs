@@ -85,6 +85,7 @@ public static class FX
         GameObject cursor = new GameObject("[Cursor]");
         Object.DontDestroyOnLoad(cursor);
         cursor.AddComponent<CrosshairCursor>();
+        root.AddComponent<FXToggles>();
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;

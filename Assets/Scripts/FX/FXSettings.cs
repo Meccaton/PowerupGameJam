@@ -56,22 +56,22 @@ public class FXSettings : ScriptableObject
     public bool masterEnabled = true;
 
     [Header("Effect modules")]
-    public HitFlashSettings hitFlash = new HitFlashSettings();
-    public ScreenShakeSettings screenShake = new ScreenShakeSettings();
-    public SoundSettings hitSound = new SoundSettings();
-    public SoundSettings shootSound = new SoundSettings { volume = 0.6f, maxVoices = 6 };
-    public SoundSettings headSwapSound = new SoundSettings { volume = 0.9f, maxVoices = 2 };
-    public SoundSettings footstepSound = new SoundSettings { volume = 0.35f, maxVoices = 4 };
-    public FootstepSettings footsteps = new FootstepSettings();
+    public HitFlashSettings hitFlash = new HitFlashSettings { toggleKey = KeyCode.F2 };
+    public ScreenShakeSettings screenShake = new ScreenShakeSettings { toggleKey = KeyCode.F3 };
+    public SoundSettings hitSound = new SoundSettings { toggleKey = KeyCode.F10 };
+    public SoundSettings shootSound = new SoundSettings { volume = 0.6f, maxVoices = 6, toggleKey = KeyCode.F10 };
+    public SoundSettings headSwapSound = new SoundSettings { volume = 0.9f, maxVoices = 2, toggleKey = KeyCode.F10 };
+    public SoundSettings footstepSound = new SoundSettings { volume = 0.35f, maxVoices = 4, toggleKey = KeyCode.F11 };
+    public FootstepSettings footsteps = new FootstepSettings { toggleKey = KeyCode.F11 };
     public SoundMixSettings soundMix = new SoundMixSettings();
-    public HitstopSettings hitstop = new HitstopSettings();
-    public CameraKickSettings cameraKick = new CameraKickSettings();
-    public CameraAimSettings cameraAim = new CameraAimSettings();
-    public LowHealthVignetteSettings lowHealthVignette = new LowHealthVignetteSettings();
-    public VignetteFlashSettings vignetteFlash = new VignetteFlashSettings();
-    public ParticleSettings particles = new ParticleSettings();
-    public MuzzleFlashSettings muzzleFlash = new MuzzleFlashSettings();
-    public CursorSettings cursor = new CursorSettings();
+    public HitstopSettings hitstop = new HitstopSettings { toggleKey = KeyCode.F4 };
+    public CameraKickSettings cameraKick = new CameraKickSettings { toggleKey = KeyCode.F5 };
+    public CameraAimSettings cameraAim = new CameraAimSettings { toggleKey = KeyCode.F6 };
+    public LowHealthVignetteSettings lowHealthVignette = new LowHealthVignetteSettings { toggleKey = KeyCode.F9 };
+    public VignetteFlashSettings vignetteFlash = new VignetteFlashSettings { toggleKey = KeyCode.F9 };
+    public ParticleSettings particles = new ParticleSettings { toggleKey = KeyCode.F7 };
+    public MuzzleFlashSettings muzzleFlash = new MuzzleFlashSettings { toggleKey = KeyCode.F8 };
+    public CursorSettings cursor = new CursorSettings { toggleKey = KeyCode.F12 };
 
     [Header("Events -> effects")]
     public FXEventTable events = new FXEventTable();
@@ -108,19 +108,25 @@ public class FXSettings : ScriptableObject
 }
 
 // effect models should have one class per effect.
+// base for every effect module to toggle it on or off
 [Serializable]
-public class HitFlashSettings
+public class FXModule
 {
     public bool enabled = true;
+    public KeyCode toggleKey = KeyCode.None;
+}
+
+[Serializable]
+public class HitFlashSettings : FXModule
+{
     [Tooltip("How many rendered frames the sprite stays flashed.")]
     [Range(1, 10)] public int frames = 2;
     public Color color = Color.white;
 }
 
 [Serializable]
-public class ScreenShakeSettings
+public class ScreenShakeSettings : FXModule
 {
-    public bool enabled = true;
     [Tooltip("Max positional offset (world units) at full trauma.")]
     [Range(0f, 2f)] public float maxOffset = 0.5f;
     [Tooltip("Max roll (degrees) at full trauma.")]
@@ -147,9 +153,8 @@ public enum VoiceLimitMode
 
 // make this for all SFX?
 [Serializable]
-public class SoundSettings
+public class SoundSettings : FXModule
 {
-    public bool enabled = true;
     [Tooltip("Clips picked at random per play")]
     public AudioClip[] clips = new AudioClip[0];
     [Tooltip("Avoid repeat playing sfx")]
@@ -166,9 +171,8 @@ public class SoundSettings
 }
 
 [Serializable]
-public class HitstopSettings
+public class HitstopSettings : FXModule
 {
-    public bool enabled = true;
     [Tooltip("Time scale during stop")]
     [Range(0f, 1f)] public float timeScale = 0f;
     [Tooltip("Max limit in seconds on any single stop")]
@@ -176,9 +180,8 @@ public class HitstopSettings
 }
 
 [Serializable]
-public class CameraKickSettings
+public class CameraKickSettings : FXModule
 {
-    public bool enabled = true;
     [Tooltip("Spring speed (Hz, steps/sec). Higher == snappier return.")]
     [Range(1f, 20f)] public float frequency = 6f;
     [Tooltip("1 == returns without overshoot, lower == springier wobble back.")]
@@ -190,9 +193,8 @@ public class CameraKickSettings
 }
 
 [Serializable]
-public class CameraAimSettings
+public class CameraAimSettings : FXModule
 {
-    public bool enabled = true;
     [Range(0f, 5f)] public float maxOffset = 1.5f;
     [Range(0f, 0.9f)] public float deadZone = 0.15f;
     [Range(0.25f, 4f)] public float exponent = 1.5f;
@@ -201,9 +203,8 @@ public class CameraAimSettings
 }
 
 [Serializable]
-public class LowHealthVignetteSettings
+public class LowHealthVignetteSettings : FXModule
 {
-    public bool enabled = true;
     public Color color = new Color(0.35f, 0f, 0f, 1f);
     [Range(0f, 1f)] public float startBelowHealth = 0.6f;
     [Range(0f, 1f)] public float minIntensity = 0.15f;
@@ -219,9 +220,8 @@ public class LowHealthVignetteSettings
 }
 
 [Serializable]
-public class VignetteFlashSettings
+public class VignetteFlashSettings : FXModule
 {
-    public bool enabled = true;
     public Color color = new Color(0.8f, 0f, 0f, 1f);
     [Range(0f, 0.3f)] public float holdTime = 0.04f;
     [Tooltip("Seconds to fade after hold")]
@@ -231,9 +231,8 @@ public class VignetteFlashSettings
 }
 
 [Serializable]
-public class MuzzleFlashSettings
+public class MuzzleFlashSettings : FXModule
 {
-    public bool enabled = true;
     [Tooltip("Sprite prefab spawned at the firing point, pointing along its local +X")]
     public GameObject prefab;
     [Tooltip("Seconds on screen (real time). ~0.05 == about 3 frames at 60fps")]
@@ -250,26 +249,23 @@ public class MuzzleFlashSettings
 }
 
 [Serializable]
-public class FootstepSettings
+public class FootstepSettings : FXModule
 {
-    public bool enabled = true;
     [Range(0.05f, 1f)] public float minInterval = 0.3f;
     [Range(0.05f, 1f)] public float maxInterval = 0.4f;
 }
 
 [Serializable]
-public class CursorSettings
+public class CursorSettings : FXModule
 {
-    public bool enabled = true;
     public Sprite sprite;
     public Color color = Color.white;
     [Range(1f, 8f)] public float scale = 3f;
 }
 
 [Serializable]
-public class ParticleSettings
+public class ParticleSettings : FXModule
 {
-    public bool enabled = true;
 }
 
 // should I use built in mixer? audio sources?

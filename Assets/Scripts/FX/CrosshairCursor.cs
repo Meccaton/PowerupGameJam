@@ -28,7 +28,7 @@ public class CrosshairCursor : MonoBehaviour
     {
         FXSettings fx = FXSettings.Instance;
         CursorSettings s = fx.cursor;
-        bool show = s.enabled && s.sprite != null && Application.isFocused;
+        bool show = fx.masterEnabled && s.enabled && s.sprite != null && Application.isFocused;
 
         image.enabled = show;
         Cursor.visible = !show;
