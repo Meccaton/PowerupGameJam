@@ -1267,6 +1267,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraController
   target: {fileID: 697546877}
+  smoothTime: 0.1
 --- !u!4 &1086740409
 Transform:
   m_ObjectHideFlags: 0
@@ -1780,12 +1781,20 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 171760811}
     - target: {fileID: 254876032200188549, guid: fab506ee28ffb3a4ea09e806b751e75c, type: 3}
+      propertyPath: headShootSpeed
+      value: 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 254876032200188549, guid: fab506ee28ffb3a4ea09e806b751e75c, type: 3}
       propertyPath: animatedHeadThrow
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 254876032200188549, guid: fab506ee28ffb3a4ea09e806b751e75c, type: 3}
       propertyPath: headThrowFrameTime
       value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1064716186788040945, guid: fab506ee28ffb3a4ea09e806b751e75c, type: 3}
+      propertyPath: maxOffset
+      value: 0.2
       objectReference: {fileID: 0}
     - target: {fileID: 2051943784522359814, guid: fab506ee28ffb3a4ea09e806b751e75c, type: 3}
       propertyPath: m_Name

@@ -219,6 +219,8 @@ MonoBehaviour:
   faces:
   - {fileID: 8234816841921174952}
   - {fileID: 8007874451360255067}
+  goonFace: {fileID: 0}
+  fearFace: {fileID: 3266543857149083119}
   range: 10
   moveSpeed: 3
   maxHealth: 3

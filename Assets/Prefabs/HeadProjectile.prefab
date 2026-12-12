@@ -264,4 +264,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HeadProjectileBehavior
   player: {fileID: 0}
-  duration: 1
+  duration: 0.75
