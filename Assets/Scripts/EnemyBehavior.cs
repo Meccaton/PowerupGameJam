@@ -59,6 +59,8 @@ public class EnemyBehavior : MonoBehaviour
         animatedArm.GetComponent<Renderer>().material.color = c;
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
+        // skip adding this for now
+        // Footsteps.Attach(gameObject, FXEvent.EnemyStep);
     }
 
     void Start()
@@ -164,8 +166,11 @@ public class EnemyBehavior : MonoBehaviour
                 shootCooldownTimestamp = Time.time + shootCooldown;
 
                 Vector2 aimDirection = (pc.position - transform.position).normalized;
+                Transform firingPoint = animatedArmHolder.Find("FiringPoint");
 
-                GameObject b = Instantiate(bullet, animatedArmHolder.Find("FiringPoint").position, Quaternion.identity);
+                // bullet sprite point on +X axis need to rotate it here
+                float bulletAngle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
+                GameObject b = Instantiate(bullet, firingPoint.position, Quaternion.Euler(0f, 0f, bulletAngle));
 
                 EnemyBulletBehavior ebb = b.GetComponent<EnemyBulletBehavior>();
                 if (ebb != null)
@@ -177,7 +182,8 @@ public class EnemyBehavior : MonoBehaviour
                 Vector2 bulletDirection = aimDirection.normalized;
                 Vector2 velocity = bulletDirection * bulletSpeed;
                 rb.linearVelocity = velocity;
-                FX.Play(FXEvent.EnemyShoot, gameObject, bulletDirection);
+                // firing point as target so the muzzle flash spawns at the gun
+                FX.Play(FXEvent.EnemyShoot, firingPoint.gameObject, bulletDirection);
             }
         }
     }

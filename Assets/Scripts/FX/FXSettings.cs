@@ -17,6 +17,8 @@ public enum FXEvent
     PlayerShoot,
     HeadExplode,
     EnemyShoot,
+    PlayerStep,
+    EnemyStep,
 }
 
 // enum for sounds an event can play... this might be too limiting
@@ -27,6 +29,7 @@ public enum SoundId
     Hit = 1,   // values match the old "hitSound" checkbox (0/1) so existing settings carry over
     Shoot = 2,
     HeadSwap = 3,
+    Step = 4,
 }
 
 // mix group bus, each has own volume,mixer group, voices
@@ -58,10 +61,17 @@ public class FXSettings : ScriptableObject
     public SoundSettings hitSound = new SoundSettings();
     public SoundSettings shootSound = new SoundSettings { volume = 0.6f, maxVoices = 6 };
     public SoundSettings headSwapSound = new SoundSettings { volume = 0.9f, maxVoices = 2 };
+    public SoundSettings footstepSound = new SoundSettings { volume = 0.35f, maxVoices = 4 };
+    public FootstepSettings footsteps = new FootstepSettings();
     public SoundMixSettings soundMix = new SoundMixSettings();
     public HitstopSettings hitstop = new HitstopSettings();
     public CameraKickSettings cameraKick = new CameraKickSettings();
+    public CameraAimSettings cameraAim = new CameraAimSettings();
+    public LowHealthVignetteSettings lowHealthVignette = new LowHealthVignetteSettings();
+    public VignetteFlashSettings vignetteFlash = new VignetteFlashSettings();
     public ParticleSettings particles = new ParticleSettings();
+    public MuzzleFlashSettings muzzleFlash = new MuzzleFlashSettings();
+    public CursorSettings cursor = new CursorSettings();
 
     [Header("Events -> effects")]
     public FXEventTable events = new FXEventTable();
@@ -73,6 +83,7 @@ public class FXSettings : ScriptableObject
             case SoundId.Hit: return hitSound;
             case SoundId.Shoot: return shootSound;
             case SoundId.HeadSwap: return headSwapSound;
+            case SoundId.Step: return footstepSound;
             default: return null;
         }
     }
@@ -179,6 +190,83 @@ public class CameraKickSettings
 }
 
 [Serializable]
+public class CameraAimSettings
+{
+    public bool enabled = true;
+    [Range(0f, 5f)] public float maxOffset = 1.5f;
+    [Range(0f, 0.9f)] public float deadZone = 0.15f;
+    [Range(0.25f, 4f)] public float exponent = 1.5f;
+    [Range(0f, 30f)] public float smoothing = 6f;
+    public bool recenterWhenUnfocused = true;
+}
+
+[Serializable]
+public class LowHealthVignetteSettings
+{
+    public bool enabled = true;
+    public Color color = new Color(0.35f, 0f, 0f, 1f);
+    [Range(0f, 1f)] public float startBelowHealth = 0.6f;
+    [Range(0f, 1f)] public float minIntensity = 0.15f;
+    [Range(0f, 1f)] public float maxIntensity = 0.5f;
+    [Range(0.25f, 4f)] public float exponent = 1.5f;
+    [Range(0.01f, 1f)] public float smoothness = 0.4f;
+    public bool rounded = false;
+    [Range(0f, 30f)] public float smoothing = 4f;
+    [Header("Heartbeat")]
+    [Range(0f, 1f)] public float pulseBelowHealth = 0.25f;
+    [Range(0f, 0.5f)] public float pulseAmount = 0.08f;
+    [Range(0.1f, 5f)] public float pulseRate = 1.3f;
+}
+
+[Serializable]
+public class VignetteFlashSettings
+{
+    public bool enabled = true;
+    public Color color = new Color(0.8f, 0f, 0f, 1f);
+    [Range(0f, 0.3f)] public float holdTime = 0.04f;
+    [Tooltip("Seconds to fade after hold")]
+    [Range(0.01f, 1.5f)] public float fadeTime = 0.35f;
+    [Range(0f, 3f)] public float strengthScale = 1f;
+    [Range(0f, 1f)] public float maxIntensity = 0.7f;
+}
+
+[Serializable]
+public class MuzzleFlashSettings
+{
+    public bool enabled = true;
+    [Tooltip("Sprite prefab spawned at the firing point, pointing along its local +X")]
+    public GameObject prefab;
+    [Tooltip("Seconds on screen (real time). ~0.05 == about 3 frames at 60fps")]
+    [Range(0.01f, 0.3f)] public float lifetime = 0.05f;
+    [Range(0.1f, 3f)] public float scale = 1f;
+    [Tooltip("Random +- fraction of scale per shot")]
+    [Range(0f, 0.5f)] public float scaleVariance = 0.15f;
+    [Tooltip("Random +- degrees of spin per shot")]
+    [Range(0f, 180f)] public float randomRotation = 20f;
+    [Tooltip("Push the flash forward from the firing point (world units)")]
+    [Range(-0.5f, 0.5f)] public float forwardOffset = 0.05f;
+    [Tooltip("Parent to the firing point so it moves with the gun")]
+    public bool followFiringPoint = true;
+}
+
+[Serializable]
+public class FootstepSettings
+{
+    public bool enabled = true;
+    [Range(0.05f, 1f)] public float minInterval = 0.3f;
+    [Range(0.05f, 1f)] public float maxInterval = 0.4f;
+}
+
+[Serializable]
+public class CursorSettings
+{
+    public bool enabled = true;
+    public Sprite sprite;
+    public Color color = Color.white;
+    [Range(1f, 8f)] public float scale = 3f;
+}
+
+[Serializable]
 public class ParticleSettings
 {
     public bool enabled = true;
@@ -215,6 +303,10 @@ public class FXEventConfig
     [Tooltip("Particle prefab spawned at target")]
     public GameObject particles;
     public ParticleDirection particleDirection = ParticleDirection.AgainstHit;
+    [Tooltip("Vignette flash strength (0..1). 0 = none.")]
+    [Range(0f, 1f)] public float vignetteFlash = 0f;
+    [Tooltip("Spawn the muzzle flash at the target (pass the firing point as target)")]
+    public bool muzzleFlash = false;
 
     public FXEventConfig() { }
     public FXEventConfig(bool hitFlash, float shakeTrauma, SoundId sound = SoundId.None, float hitstop = 0f, float cameraKick = 0f)
@@ -232,12 +324,14 @@ public class FXEventTable
 {
     public FXEventConfig enemyHit = new FXEventConfig(true, 0.15f, SoundId.Hit, 0.03f, 0.05f);
     public FXEventConfig enemyKilled = new FXEventConfig(false, 0.3f, SoundId.None, 0.06f, 0.1f);
-    public FXEventConfig playerHit = new FXEventConfig(true, 0.4f, SoundId.Hit, 0.08f, 0.3f);
-    public FXEventConfig playerDeath = new FXEventConfig(false, 1f, SoundId.None, 0.2f, 0.4f);
+    public FXEventConfig playerHit = new FXEventConfig(true, 0.4f, SoundId.Hit, 0.08f, 0.3f) { vignetteFlash = 0.35f };
+    public FXEventConfig playerDeath = new FXEventConfig(false, 1f, SoundId.None, 0.2f, 0.4f) { vignetteFlash = 0.6f };
     public FXEventConfig possession = new FXEventConfig(false, 0.5f, SoundId.HeadSwap, 0.05f);
-    public FXEventConfig playerShoot = new FXEventConfig(false, 0f, SoundId.Shoot, 0f, -0.08f);
+    public FXEventConfig playerShoot = new FXEventConfig(false, 0f, SoundId.Shoot, 0f, -0.08f) { muzzleFlash = true };
     public FXEventConfig headExplode = new FXEventConfig(false, 0.35f, SoundId.Hit, 0.06f);
-    public FXEventConfig enemyShoot = new FXEventConfig(false, 0f, SoundId.Shoot) { soundBus = SoundBus.Enemy };
+    public FXEventConfig enemyShoot = new FXEventConfig(false, 0f, SoundId.Shoot) { soundBus = SoundBus.Enemy, muzzleFlash = true };
+    public FXEventConfig playerStep = new FXEventConfig(false, 0f, SoundId.Step);
+    public FXEventConfig enemyStep = new FXEventConfig(false, 0f, SoundId.Step) { soundBus = SoundBus.Enemy };
 
     public FXEventConfig Get(FXEvent e)
     {
@@ -251,6 +345,8 @@ public class FXEventTable
             case FXEvent.PlayerShoot: return playerShoot;
             case FXEvent.HeadExplode: return headExplode;
             case FXEvent.EnemyShoot: return enemyShoot;
+            case FXEvent.PlayerStep: return playerStep;
+            case FXEvent.EnemyStep: return enemyStep;
             default: return null;
         }
     }

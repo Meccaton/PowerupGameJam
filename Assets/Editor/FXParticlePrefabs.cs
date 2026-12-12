@@ -12,6 +12,9 @@ public static class FXParticlePrefabs
     private const string MaterialPath = Folder + "/FXParticle.mat";
     private const string HitSprayPath = Folder + "/HitSpray.prefab";
     private const string HeadExplodePath = Folder + "/HeadExplode.prefab";
+    private const string MuzzleFlashPath = Folder + "/MuzzleFlash.prefab";
+    private const string MuzzleFlashSpritePath = "Assets/Sprites/bullet1_shoot.png";
+    private const string MuzzleFlashSpriteName = "bullet1_shoot_0";
 
     private const int SortingOrder = 10; // above character sprites
 
@@ -43,6 +46,16 @@ public static class FXParticlePrefabs
             settings.events.headExplode.particles = boom;
             settings.events.headExplode.particleDirection = ParticleDirection.Fixed;
             changed = true;
+        }
+
+        if (AssetDatabase.LoadAssetAtPath<GameObject>(MuzzleFlashPath) == null)
+        {
+            GameObject flash = CreateMuzzleFlash();
+            if (flash != null)
+            {
+                settings.muzzleFlash.prefab = flash;
+                changed = true;
+            }
         }
 
         if (changed)
@@ -158,6 +171,29 @@ public static class FXParticlePrefabs
         AddDragShrinkFade(chunks, 2f);
 
         return Save(go, HeadExplodePath);
+    }
+
+    private static GameObject CreateMuzzleFlash()
+    {
+        Sprite sprite = null;
+        foreach (Object o in AssetDatabase.LoadAllAssetsAtPath(MuzzleFlashSpritePath))
+        {
+            if (o is Sprite sp && sp.name == MuzzleFlashSpriteName) { sprite = sp; break; }
+        }
+        if (sprite == null)
+        {
+            Debug.LogWarning("Muzzle flash sprite not found!!!");
+            return null;
+        }
+
+        GameObject go = new GameObject("MuzzleFlash");
+        go.transform.localScale = Vector3.one * 0.5f;
+        SpriteRenderer sr = go.AddComponent<SpriteRenderer>();
+        sr.sprite = sprite;
+        // guns 8, arms 9
+        sr.sortingOrder = SortingOrder;
+        go.AddComponent<MuzzleFlash>();
+        return Save(go, MuzzleFlashPath);
     }
 
     // --- helpers -----------------------------------------------------------

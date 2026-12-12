@@ -97,6 +97,7 @@ public class PlayerController : MonoBehaviour
         SetBodyColor(bodyColor);
         animator = GetComponentInChildren<Animator>();
         cameraController = Camera.main.GetComponentInParent<CameraController>();
+        Footsteps.Attach(gameObject, FXEvent.PlayerStep);
     }
 
     void Update()
@@ -187,7 +188,14 @@ public class PlayerController : MonoBehaviour
             {
                 shootCooldownTimestamp = Time.time + shootCooldown;
 
-                GameObject b = Instantiate(bullet, animatedArmHolder.Find("FiringPoint").position, Quaternion.identity);
+                Transform firingPoint = animatedArmHolder.Find("FiringPoint");
+
+                Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+                Vector2 shootDirection = (Vector2)(mouseWorld - transform.position);
+                shootDirection.Normalize();
+
+                float bulletAngle = Mathf.Atan2(shootDirection.y, shootDirection.x) * Mathf.Rad2Deg;
+                GameObject b = Instantiate(bullet, firingPoint.position, Quaternion.Euler(0f, 0f, bulletAngle));
 
                 PlayerBulletBehavior pbb = b.GetComponent<PlayerBulletBehavior>();
                 if (pbb != null)
@@ -196,13 +204,8 @@ public class PlayerController : MonoBehaviour
                 }
 
                 Rigidbody2D rb = b.GetComponent<Rigidbody2D>();
-
-                Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-                Vector2 shootDirection = (Vector2)(mouseWorld - transform.position);
-                shootDirection.Normalize();
-
                 rb.linearVelocity = shootDirection * bulletSpeed;
-                FX.Play(FXEvent.PlayerShoot, gameObject, shootDirection);
+                FX.Play(FXEvent.PlayerShoot, firingPoint.gameObject, shootDirection);
             }
         }
     }

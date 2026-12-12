@@ -40,9 +40,9 @@ MonoBehaviour:
   shootSound:
     enabled: 1
     clips:
-    - {fileID: 8300000, guid: 41f6f57f41a7adca99365846244d5cf0, type: 3}
-    - {fileID: 8300000, guid: 16d3ee302ddeb9c73b4d9433c117f021, type: 3}
-    - {fileID: 8300000, guid: 1abcdb83e3527f2ed83ff07bb5849612, type: 3}
+    - {fileID: 8300000, guid: 63e465a9dffd1d1758d72e80a4149ec7, type: 3}
+    - {fileID: 8300000, guid: f1796e45944873bafbcc420b06821f68, type: 3}
+    - {fileID: 8300000, guid: ec90fc6e29ccdc1f0a3ae176b0533a86, type: 3}
     avoidRepeat: 1
     mixerGroup: {fileID: 0}
     volume: 0.6
@@ -61,6 +61,22 @@ MonoBehaviour:
     pitchVariance: 0.1
     maxVoices: 2
     whenFull: 0
+  footstepSound:
+    enabled: 1
+    clips:
+    - {fileID: 8300000, guid: 193da46c54a3470d1a5716cc8ad1df71, type: 3}
+    - {fileID: 8300000, guid: d929bb78d363c66fcaf91613534de8ec, type: 3}
+    - {fileID: 8300000, guid: 3089af59f5980b20a98e31f31bcb4878, type: 3}
+    avoidRepeat: 1
+    mixerGroup: {fileID: 0}
+    volume: 0.35
+    pitchVariance: 0.1
+    maxVoices: 4
+    whenFull: 0
+  footsteps:
+    enabled: 1
+    minInterval: 0.3
+    maxInterval: 0.4
   soundMix:
     masterVolume: 1
     playerVolume: 1
@@ -77,8 +93,49 @@ MonoBehaviour:
     dampingRatio: 0.55
     maxOffset: 0.6
     strengthScale: 1
+  cameraAim:
+    enabled: 1
+    maxOffset: 1.5
+    deadZone: 0.15
+    exponent: 1.5
+    smoothing: 6
+    recenterWhenUnfocused: 1
+  lowHealthVignette:
+    enabled: 1
+    color: {r: 0.35, g: 0, b: 0, a: 1}
+    startBelowHealth: 0.6
+    minIntensity: 0.15
+    maxIntensity: 0.5
+    exponent: 1.5
+    smoothness: 0.4
+    rounded: 0
+    smoothing: 4
+    pulseBelowHealth: 0.25
+    pulseAmount: 0.08
+    pulseRate: 1.3
+  vignetteFlash:
+    enabled: 1
+    color: {r: 0.8, g: 0, b: 0, a: 1}
+    holdTime: 0.04
+    fadeTime: 0.35
+    strengthScale: 1
+    maxIntensity: 0.7
   particles:
     enabled: 1
+  muzzleFlash:
+    enabled: 1
+    prefab: {fileID: 8799172095067571266, guid: c031b11392f33813783b09fcc5354b08, type: 3}
+    lifetime: 0.05
+    scale: 1
+    scaleVariance: 0.15
+    randomRotation: 20
+    forwardOffset: 0.05
+    followFiringPoint: 1
+  cursor:
+    enabled: 1
+    sprite: {fileID: -6142374563283994760, guid: bef1029d50e62ce46ad72cd04d21b7e5, type: 3}
+    color: {r: 1, g: 1, b: 1, a: 1}
+    scale: 3
   events:
     enemyHit:
       enabled: 1
@@ -90,6 +147,8 @@ MonoBehaviour:
       cameraKick: 0.05
       particles: {fileID: 2314423749837678345, guid: a9ff64f27a48adf08973fb957649da22, type: 3}
       particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 0
     enemyKilled:
       enabled: 1
       hitFlash: 0
@@ -100,6 +159,8 @@ MonoBehaviour:
       cameraKick: 0.1
       particles: {fileID: 0}
       particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 0
     playerHit:
       enabled: 1
       hitFlash: 1
@@ -110,6 +171,8 @@ MonoBehaviour:
       cameraKick: 0.3
       particles: {fileID: 2314423749837678345, guid: a9ff64f27a48adf08973fb957649da22, type: 3}
       particleDirection: 0
+      vignetteFlash: 0.35
+      muzzleFlash: 0
     playerDeath:
       enabled: 1
       hitFlash: 0
@@ -120,6 +183,8 @@ MonoBehaviour:
       cameraKick: 0.4
       particles: {fileID: 0}
       particleDirection: 0
+      vignetteFlash: 0.6
+      muzzleFlash: 0
     possession:
       enabled: 1
       hitFlash: 0
@@ -130,6 +195,8 @@ MonoBehaviour:
       cameraKick: 0
       particles: {fileID: 0}
       particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 0
     playerShoot:
       enabled: 1
       hitFlash: 0
@@ -140,6 +207,8 @@ MonoBehaviour:
       cameraKick: -0.56
       particles: {fileID: 0}
       particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 1
     headExplode:
       enabled: 1
       hitFlash: 0
@@ -150,6 +219,8 @@ MonoBehaviour:
       cameraKick: 0
       particles: {fileID: 1590314958497247213, guid: a1366d9ad4ceaa69e9c74f0c4534f887, type: 3}
       particleDirection: 2
+      vignetteFlash: 0
+      muzzleFlash: 0
     enemyShoot:
       enabled: 1
       hitFlash: 0
@@ -160,3 +231,29 @@ MonoBehaviour:
       cameraKick: 0
       particles: {fileID: 0}
       particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 1
+    playerStep:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0
+      sound: 4
+      soundBus: 0
+      hitstop: 0
+      cameraKick: 0
+      particles: {fileID: 0}
+      particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 0
+    enemyStep:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0
+      sound: 4
+      soundBus: 1
+      hitstop: 0
+      cameraKick: 0
+      particles: {fileID: 0}
+      particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 0

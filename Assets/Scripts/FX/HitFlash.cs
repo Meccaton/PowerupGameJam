@@ -22,6 +22,9 @@ public class HitFlash : MonoBehaviour
 
         foreach (SpriteRenderer src in GetComponentsInChildren<SpriteRenderer>(true))
         {
+            // avoid dropshadow under sprites, should probably do this smarter
+            if (src.GetComponent<DropShadow>() != null) continue;
+
             GameObject go = new GameObject(src.name + "_HitFlash");
             go.transform.SetParent(src.transform, false);
 

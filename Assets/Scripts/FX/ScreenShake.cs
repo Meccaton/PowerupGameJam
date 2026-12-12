@@ -2,6 +2,7 @@ using UnityEngine;
 
 // screen shake, sources add "trauma" (0..1) via FX.Play and AddTrauma
 // decays linearly, shake == trauma^exponent to Perlin noise offset + roll.
+// FROM OLD SCREENSHAKE SCRIPT PLUS NEW CHANGES
 public class ScreenShake : MonoBehaviour
 {
     private static float trauma;
@@ -34,8 +35,8 @@ public class ScreenShake : MonoBehaviour
         trauma = Mathf.Max(0f, trauma - s.decayPerSecond * Time.unscaledDeltaTime);
         float shake = (fx.masterEnabled && s.enabled) ? Mathf.Pow(trauma, s.exponent) : 0f;
 
-        // Directional kick
-        Vector3 kick = CameraKick.Offset;
+        // Directional kick plus aim look-ahead
+        Vector3 kick = (Vector3)(CameraKick.Offset + CameraAim.Offset);
 
         if (shake <= 0f)
         {

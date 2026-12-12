@@ -44,6 +44,16 @@ public static class FX
             CameraKick.Instance.Kick(direction, c.cameraKick);
         }
 
+        if (c.vignetteFlash > 0f && s.vignetteFlash.enabled && FXPostProcess.Instance != null)
+        {
+            FXPostProcess.Instance.Flash(c.vignetteFlash);
+        }
+
+        if (c.muzzleFlash && s.muzzleFlash.enabled && target != null)
+        {
+            MuzzleFlash.Spawn(target.transform, direction);
+        }
+
         if (c.particles != null && s.particles.enabled && target != null)
         {
             // find spray direction
@@ -68,6 +78,13 @@ public static class FX
         root.AddComponent<SFXPlayer>();
         root.AddComponent<Hitstop>();
         root.AddComponent<CameraKick>();
+        root.AddComponent<CameraAim>();
+        root.AddComponent<FXPostProcess>();
+
+        // kinda silly to add this here
+        GameObject cursor = new GameObject("[Cursor]");
+        Object.DontDestroyOnLoad(cursor);
+        cursor.AddComponent<CrosshairCursor>();
 
         SceneManager.sceneLoaded -= OnSceneLoaded;
         SceneManager.sceneLoaded += OnSceneLoaded;
