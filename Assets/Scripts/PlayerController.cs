@@ -52,6 +52,7 @@ public class PlayerController : MonoBehaviour
     public Color bodyColor = Color.white;
     private Renderer[] bodyColorRenderers;
     public Transform throwAnimationHolder;
+    private CameraController cameraController;
 
     private void Awake()
     {
@@ -95,6 +96,7 @@ public class PlayerController : MonoBehaviour
         healthBar.value = health;
         SetBodyColor(bodyColor);
         animator = GetComponentInChildren<Animator>();
+        cameraController = Camera.main.GetComponentInParent<CameraController>();
     }
 
     void Update()
@@ -224,6 +226,7 @@ public class PlayerController : MonoBehaviour
                     headModel.SetActive(false);
                     GameObject hp = Instantiate(headProjectile, headModel.transform.position, Quaternion.identity);
                     Rigidbody2D rb = hp.GetComponent<Rigidbody2D>();
+                    cameraController.ChangeTarget(hp);
 
                     Vector3 mouseWorld = Camera.main.ScreenToWorldPoint(Input.mousePosition);
                     Vector2 shootDirection = (Vector2)(mouseWorld - headModel.transform.position);
@@ -299,6 +302,7 @@ public class PlayerController : MonoBehaviour
         canFireHead = false;
         PosessionManager.pm.enemiesFrozen = true;
         StopWalkingAnimation();
+        //Implement enemy fear system here
 
         Vector3 mousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
         Vector2 dir = ((Vector2)(mousePos - headModel.transform.position)).normalized;
@@ -332,8 +336,10 @@ public class PlayerController : MonoBehaviour
 
         GameObject hp = Instantiate(headProjectile, headModel.transform.position, Quaternion.identity);
         hp.GetComponent<Rigidbody2D>().linearVelocity = dir * headShootSpeed;
+        cameraController.ChangeTarget(hp);
 
         yield return new WaitUntil(() => hp == null);
+        cameraController.ResetTarget();
 
         PosessionManager.pm.enemiesFrozen = false;
         isThrowing = false;
