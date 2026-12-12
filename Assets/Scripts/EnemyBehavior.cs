@@ -82,7 +82,7 @@ public class EnemyBehavior : MonoBehaviour
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
 
-        goonFace = faces[Random.Range(0, faces.Count-1)];
+        goonFace = faces[Random.Range(0, faces.Count)];
         goonFace.SetActive(true);
 
         animator = GetComponentInChildren<Animator>();
