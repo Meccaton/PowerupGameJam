@@ -1,9 +1,12 @@
+using NUnit.Framework;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UI;
+using System.Collections.Generic;
 
 public class EnemyBehavior : MonoBehaviour
 {
+    public List<GameObject> faces;
     public float range = 10.0f;
     public float moveSpeed = 10.0f;
 
@@ -75,7 +78,7 @@ public class EnemyBehavior : MonoBehaviour
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
 
-        //animatedSprite = transform.GetChild(0);
+        faces[Random.Range(0, faces.Count)].SetActive(true);
 
         animator = GetComponentInChildren<Animator>();
     }
