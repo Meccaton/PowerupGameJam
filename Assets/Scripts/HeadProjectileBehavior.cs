@@ -12,13 +12,14 @@ public class HeadProjectileBehavior : MonoBehaviour
         player = GameObject.FindGameObjectWithTag("Player");
         pc = player.GetComponent<PlayerController>();
         lifetime = Time.time + duration;
-        
+
     }
 
     void Update()
     {
         if (Time.time > lifetime)
         {
+            FX.Play(FXEvent.HeadMiss, gameObject);
             pc.ResetHead();
             Destroy(gameObject);
         }
@@ -26,6 +27,14 @@ public class HeadProjectileBehavior : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D col)
     {
+        // head bonks off obstacles
+        if (Obstacle.BlocksProjectile(col))
+        {
+            FX.Play(FXEvent.HeadMiss, gameObject);
+            pc.ResetHead();
+            Destroy(gameObject);
+            return;
+        }
         if (col.CompareTag("Enemy"))
         {
             EnemyBehavior enemy = col.GetComponent<EnemyBehavior>();
@@ -39,6 +48,7 @@ public class HeadProjectileBehavior : MonoBehaviour
                 }
                 else
                 {
+                    FX.Play(FXEvent.HeadBonk, enemy.gameObject);
                     pc.ResetHead();
                     Destroy(gameObject);
                 }

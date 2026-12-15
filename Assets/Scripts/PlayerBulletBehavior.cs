@@ -24,6 +24,12 @@ public class PlayerBulletBehavior : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D col)
     {
+        if (Obstacle.BlocksProjectile(col))
+        {
+            Impact();
+            Destroy(gameObject);
+            return;
+        }
         if (col.CompareTag("Enemy"))
         {
             EnemyBehavior enemy = col.GetComponent<EnemyBehavior>();
@@ -38,8 +44,14 @@ public class PlayerBulletBehavior : MonoBehaviour
                     DeadBodyInitializer dbinit = db.GetComponent<DeadBodyInitializer>();
                     dbinit.Initialize(enemy.size, enemy.leftLeg.GetComponent<Renderer>().material.color);
                 }
+                Impact();
                 Destroy(gameObject);
             }
         }
+    }
+
+    private void Impact()
+    {
+        BulletImpact.Spawn(transform.position, GetComponent<Rigidbody2D>().linearVelocity);
     }
 }

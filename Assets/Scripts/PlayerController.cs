@@ -3,6 +3,7 @@ using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using UnityEngine.Rendering;
 //using UnityEngine.UIElements;
 
 public class PlayerController : MonoBehaviour
@@ -53,6 +54,7 @@ public class PlayerController : MonoBehaviour
     private Renderer[] bodyColorRenderers;
     public Transform throwAnimationHolder;
     private CameraController cameraController;
+    private Rigidbody2D rb;
 
     private void Awake()
     {
@@ -98,10 +100,18 @@ public class PlayerController : MonoBehaviour
         animator = GetComponentInChildren<Animator>();
         cameraController = Camera.main.GetComponentInParent<CameraController>();
         Footsteps.Attach(gameObject, FXEvent.PlayerStep);
+        rb = GetComponent<Rigidbody2D>();
+        // need to sort by height
+        gameObject.AddComponent<SortingGroup>().sortingOrder = ObstacleSpawner.SortOrder;
     }
 
     void Update()
     {
+        if (!alive || isThrowing)
+        {
+            rb.linearVelocity = Vector2.zero;
+        }
+
         if (!alive)
         {
             transform.rotation = Quaternion.Euler(0, 0, -90f);
@@ -126,26 +136,29 @@ public class PlayerController : MonoBehaviour
 
     private void MovementController()
     {
+        Vector2 move = Vector2.zero;
         if (Input.GetKey(KeyCode.W))
         {
-            transform.Translate(Vector2.up * speed * Time.deltaTime);
+            move += Vector2.up;
             PlayWalkingAnimation();
         }
         if (Input.GetKey(KeyCode.A))
         {
-            transform.Translate(Vector2.left * speed * Time.deltaTime);
+            move += Vector2.left;
             PlayWalkingAnimation();
         }
         if (Input.GetKey(KeyCode.S))
         {
-            transform.Translate(Vector2.down * speed * Time.deltaTime);
+            move += Vector2.down;
             PlayWalkingAnimation();
         }
         if (Input.GetKey(KeyCode.D))
         {
-            transform.Translate(Vector2.right * speed * Time.deltaTime);
+            move += Vector2.right;
             PlayWalkingAnimation();
         }
+        // stop at obstacles
+        rb.linearVelocity = move * speed;
         if(!Input.GetKey(KeyCode.W) && !Input.GetKey(KeyCode.A) && !Input.GetKey(KeyCode.S) && !Input.GetKey(KeyCode.D))
         {
             StopWalkingAnimation();
@@ -206,6 +219,8 @@ public class PlayerController : MonoBehaviour
                 Rigidbody2D rb = b.GetComponent<Rigidbody2D>();
                 rb.linearVelocity = shootDirection * bulletSpeed;
                 FX.Play(FXEvent.PlayerShoot, firingPoint.gameObject, shootDirection);
+                // spawn casing at player so floor plane aligns with ground
+                FX.Play(FXEvent.PlayerCaseEject, gameObject);
             }
         }
     }
@@ -339,6 +354,7 @@ public class PlayerController : MonoBehaviour
 
         GameObject hp = Instantiate(headProjectile, headModel.transform.position, Quaternion.identity);
         hp.GetComponent<Rigidbody2D>().linearVelocity = dir * headShootSpeed;
+        FX.Play(FXEvent.HeadThrow, hp, dir);
         cameraController.ChangeTarget(hp);
 
         yield return new WaitUntil(() => hp == null);

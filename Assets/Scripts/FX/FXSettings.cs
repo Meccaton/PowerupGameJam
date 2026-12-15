@@ -5,7 +5,7 @@ using UnityEngine.Serialization;
 
 // Every gameplay moment that can trigger FX.
 // Needs value in enum here here and  matching field in FXEventTable (+ a case in Get)
-// FX.Play(FXEvent.YourEvent, target).
+// FX.Play(FXEvent.EventName, target).
 // Simplify? Maybe this isn't how this should work? limiting?
 public enum FXEvent
 {
@@ -19,6 +19,10 @@ public enum FXEvent
     EnemyShoot,
     PlayerStep,
     EnemyStep,
+    PlayerCaseEject,
+    HeadThrow,
+    HeadMiss,
+    HeadBonk,
 }
 
 // enum for sounds an event can play... this might be too limiting
@@ -30,6 +34,9 @@ public enum SoundId
     Shoot = 2,
     HeadSwap = 3,
     Step = 4,
+    HeadThrow = 5,
+    HeadMiss = 6,
+    HeadBonk = 7,
 }
 
 // mix group bus, each has own volume,mixer group, voices
@@ -51,8 +58,6 @@ public enum ParticleDirection
 public class FXSettings : ScriptableObject
 {
     public const string ResourcePath = "FXSettings";
-
-    [Tooltip("Kill switch for every effect.")]
     public bool masterEnabled = true;
 
     [Header("Effect modules")]
@@ -60,7 +65,10 @@ public class FXSettings : ScriptableObject
     public ScreenShakeSettings screenShake = new ScreenShakeSettings { toggleKey = KeyCode.F3 };
     public SoundSettings hitSound = new SoundSettings { toggleKey = KeyCode.F10 };
     public SoundSettings shootSound = new SoundSettings { volume = 0.6f, maxVoices = 6, toggleKey = KeyCode.F10 };
-    public SoundSettings headSwapSound = new SoundSettings { volume = 0.9f, maxVoices = 2, toggleKey = KeyCode.F10 };
+    public SoundSettings headSwapSound = new SoundSettings { volume = 0.6f, maxVoices = 2, toggleKey = KeyCode.F10 };
+    public SoundSettings headThrowSound = new SoundSettings { volume = 0.8f, maxVoices = 2, toggleKey = KeyCode.F10 };
+    public SoundSettings headMissSound = new SoundSettings { volume = 0.8f, maxVoices = 2, toggleKey = KeyCode.F10 };
+    public SoundSettings headBonkSound = new SoundSettings { volume = 0.8f, maxVoices = 2, toggleKey = KeyCode.F10 };
     public SoundSettings footstepSound = new SoundSettings { volume = 0.35f, maxVoices = 4, toggleKey = KeyCode.F11 };
     public FootstepSettings footsteps = new FootstepSettings { toggleKey = KeyCode.F11 };
     public SoundMixSettings soundMix = new SoundMixSettings();
@@ -71,6 +79,7 @@ public class FXSettings : ScriptableObject
     public VignetteFlashSettings vignetteFlash = new VignetteFlashSettings { toggleKey = KeyCode.F9 };
     public ParticleSettings particles = new ParticleSettings { toggleKey = KeyCode.F7 };
     public MuzzleFlashSettings muzzleFlash = new MuzzleFlashSettings { toggleKey = KeyCode.F8 };
+    public BulletImpactSettings bulletImpact = new BulletImpactSettings { toggleKey = KeyCode.F8 };
     public CursorSettings cursor = new CursorSettings { toggleKey = KeyCode.F12 };
 
     [Header("Events -> effects")]
@@ -84,6 +93,9 @@ public class FXSettings : ScriptableObject
             case SoundId.Shoot: return shootSound;
             case SoundId.HeadSwap: return headSwapSound;
             case SoundId.Step: return footstepSound;
+            case SoundId.HeadThrow: return headThrowSound;
+            case SoundId.HeadMiss: return headMissSound;
+            case SoundId.HeadBonk: return headBonkSound;
             default: return null;
         }
     }
@@ -249,6 +261,18 @@ public class MuzzleFlashSettings : FXModule
 }
 
 [Serializable]
+public class BulletImpactSettings : FXModule
+{
+    public Sprite[] frames = new Sprite[0];
+    [Range(1f, 60f)] public float fps = 24f;
+    [Range(0.1f, 10f)] public float scale = 4f;
+    [Tooltip("Random +- degrees of spin per impact")]
+    [Range(0f, 180f)] public float randomRotation = 25f;
+    [Range(-2f, 2f)] public float backOffset = 0.35f;
+    public int sortingOrder = 10;
+}
+
+[Serializable]
 public class FootstepSettings : FXModule
 {
     [Range(0.05f, 1f)] public float minInterval = 0.3f;
@@ -260,7 +284,7 @@ public class CursorSettings : FXModule
 {
     public Sprite sprite;
     public Color color = Color.white;
-    [Range(1f, 8f)] public float scale = 3f;
+    [Range(1f, 10f)] public float scale = 1f;
 }
 
 [Serializable]
@@ -285,6 +309,7 @@ public class SoundMixSettings
     public AudioMixerGroup Group(SoundBus bus) => bus == SoundBus.Enemy ? enemyMixerGroup : playerMixerGroup;
 }
 
+// kinda silly, overall config for all event types, should find a a way to simplify all of this
 [Serializable]
 public class FXEventConfig
 {
@@ -328,6 +353,10 @@ public class FXEventTable
     public FXEventConfig enemyShoot = new FXEventConfig(false, 0f, SoundId.Shoot) { soundBus = SoundBus.Enemy, muzzleFlash = true };
     public FXEventConfig playerStep = new FXEventConfig(false, 0f, SoundId.Step);
     public FXEventConfig enemyStep = new FXEventConfig(false, 0f, SoundId.Step) { soundBus = SoundBus.Enemy };
+    public FXEventConfig headThrow = new FXEventConfig(false, 0f, SoundId.HeadThrow);
+    public FXEventConfig headMiss = new FXEventConfig(false, 0f, SoundId.HeadMiss);
+    public FXEventConfig headBonk = new FXEventConfig(false, 0f, SoundId.HeadBonk);
+    public FXEventConfig playerCaseEject = new FXEventConfig(false, 0f) { particleDirection = ParticleDirection.Fixed };
 
     public FXEventConfig Get(FXEvent e)
     {
@@ -343,6 +372,10 @@ public class FXEventTable
             case FXEvent.EnemyShoot: return enemyShoot;
             case FXEvent.PlayerStep: return playerStep;
             case FXEvent.EnemyStep: return enemyStep;
+            case FXEvent.PlayerCaseEject: return playerCaseEject;
+            case FXEvent.HeadThrow: return headThrow;
+            case FXEvent.HeadMiss: return headMiss;
+            case FXEvent.HeadBonk: return headBonk;
             default: return null;
         }
     }

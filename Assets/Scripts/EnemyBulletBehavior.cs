@@ -23,14 +23,26 @@ public class EnemyBulletBehavior : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D col)
     {
+        if (Obstacle.BlocksProjectile(col))
+        {
+            Impact();
+            Destroy(gameObject);
+            return;
+        }
         if (col.CompareTag("Player"))
         {
             PlayerController pc = col.GetComponent<PlayerController>();
             if (pc != null)
             {
                 pc.GetHit(damage, GetComponent<Rigidbody2D>().linearVelocity);
+                Impact();
                 Destroy(gameObject);
             }
         }
+    }
+
+    private void Impact()
+    {
+        BulletImpact.Spawn(transform.position, GetComponent<Rigidbody2D>().linearVelocity);
     }
 }

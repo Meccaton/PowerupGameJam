@@ -44,10 +44,10 @@ public class EnemySpawner : MonoBehaviour
         numChanges = 0;
         prevBuffMod = 0;
 
-        Instantiate(enemy, new Vector2(30, Random.Range(-20, 20)), Quaternion.identity);
-        Instantiate(enemy, new Vector2(-30, Random.Range(-20, 20)), Quaternion.identity);
-        Instantiate(enemy, new Vector2(Random.Range(-20, 20), 30), Quaternion.identity);
-        Instantiate(enemy, new Vector2(Random.Range(-20, 20), -30), Quaternion.identity);
+        Instantiate(enemy, FreeSpot(new Vector2(30, Random.Range(-20, 20))), Quaternion.identity);
+        Instantiate(enemy, FreeSpot(new Vector2(-30, Random.Range(-20, 20))), Quaternion.identity);
+        Instantiate(enemy, FreeSpot(new Vector2(Random.Range(-20, 20), 30)), Quaternion.identity);
+        Instantiate(enemy, FreeSpot(new Vector2(Random.Range(-20, 20), -30)), Quaternion.identity);
     }
 
     void Update()
@@ -87,13 +87,13 @@ public class EnemySpawner : MonoBehaviour
 
         numChanges++;
 
-        GameObject guy = Instantiate(enemy, spawnPos, Quaternion.identity);
+        GameObject guy = Instantiate(enemy, FreeSpot(spawnPos), Quaternion.identity);
 
         EnemyBehavior stats = guy.GetComponent<EnemyBehavior>();
         if (stats != null)
         {
             stats.Initialize(range, Mathf.Max(moveSpeed, specialMoveSpeed), Mathf.Max(maxHealth, specialMaxHealth),
-                Mathf.Max(bulletSpeed, specialBulletSpeed), Mathf.Max(fireRate, specialFireRate), shootRange, 
+                Mathf.Max(bulletSpeed, specialBulletSpeed), Mathf.Max(fireRate, specialFireRate), shootRange,
                 Mathf.Max(bulletDamage, specialBulletDamage), bulletDuration, numChanges, c);
 
             specialMoveSpeed = 0;
@@ -105,6 +105,19 @@ public class EnemySpawner : MonoBehaviour
         }
 
         spawnCooldown = Time.time + Random.Range(1, maxSpawnTime);
+    }
+
+    // prevent spawning inside obstacle.. test several places around position
+    private Vector2 FreeSpot(Vector2 pos)
+    {
+        for (int i = 0; i < 10; i++)
+        {
+            // increasing radius
+            Vector2 test = pos + Random.insideUnitCircle * i;
+            // 1.5f for testing against floor
+            if (Physics2D.OverlapCircle(test + Vector2.down * 1.5f, 1.5f, ObstacleSpawner.ObstacleMask) == null) return test;
+        }
+        return pos;
     }
 
     private void BuffGuys()

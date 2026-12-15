@@ -66,6 +66,41 @@ MonoBehaviour:
     pitchVariance: 0.1
     maxVoices: 2
     whenFull: 0
+  headThrowSound:
+    enabled: 1
+    toggleKey: 291
+    clips:
+    - {fileID: 8300000, guid: f6821c82d54f303b5a38cac3f81dd637, type: 3}
+    - {fileID: 8300000, guid: ddd0ec255cab3cef399bc26a035e0dbb, type: 3}
+    - {fileID: 8300000, guid: 277b2599f0324aa79afe589bcc460458, type: 3}
+    avoidRepeat: 1
+    mixerGroup: {fileID: 0}
+    volume: 0.8
+    pitchVariance: 0.1
+    maxVoices: 2
+    whenFull: 0
+  headMissSound:
+    enabled: 1
+    toggleKey: 291
+    clips:
+    - {fileID: 8300000, guid: 1b486627290bd5117a750044697a05e6, type: 3}
+    avoidRepeat: 0
+    mixerGroup: {fileID: 0}
+    volume: 0.8
+    pitchVariance: 0.1
+    maxVoices: 2
+    whenFull: 0
+  headBonkSound:
+    enabled: 1
+    toggleKey: 291
+    clips:
+    - {fileID: 8300000, guid: 3b7d7c671c6140d3d90a6391fa771f0d, type: 3}
+    avoidRepeat: 0
+    mixerGroup: {fileID: 0}
+    volume: 0.8
+    pitchVariance: 0.1
+    maxVoices: 2
+    whenFull: 0
   footstepSound:
     enabled: 1
     toggleKey: 292
@@ -145,12 +180,25 @@ MonoBehaviour:
     randomRotation: 20
     forwardOffset: 0.05
     followFiringPoint: 1
+  bulletImpact:
+    enabled: 1
+    toggleKey: 289
+    frames:
+    - {fileID: -2043733744, guid: 8aa2e00d08b03c64aa3496c81163ecd4, type: 3}
+    - {fileID: -188153312, guid: 8aa2e00d08b03c64aa3496c81163ecd4, type: 3}
+    - {fileID: 850244083, guid: 8aa2e00d08b03c64aa3496c81163ecd4, type: 3}
+    - {fileID: 612125968, guid: 8aa2e00d08b03c64aa3496c81163ecd4, type: 3}
+    fps: 24
+    scale: 4
+    randomRotation: 25
+    backOffset: 0.35
+    sortingOrder: 10
   cursor:
     enabled: 1
     toggleKey: 293
-    sprite: {fileID: -6142374563283994760, guid: bef1029d50e62ce46ad72cd04d21b7e5, type: 3}
+    sprite: {fileID: 8548823276042490461, guid: 76b8f884222c6cad4b92c0262bd1a37d, type: 3}
     color: {r: 1, g: 1, b: 1, a: 1}
-    scale: 3
+    scale: 1
   events:
     enemyHit:
       enabled: 1
@@ -270,5 +318,53 @@ MonoBehaviour:
       cameraKick: 0
       particles: {fileID: 0}
       particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 0
+    headThrow:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0
+      sound: 5
+      soundBus: 0
+      hitstop: 0
+      cameraKick: 0
+      particles: {fileID: 0}
+      particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 0
+    headMiss:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0
+      sound: 6
+      soundBus: 0
+      hitstop: 0
+      cameraKick: 0
+      particles: {fileID: 0}
+      particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 0
+    headBonk:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0
+      sound: 7
+      soundBus: 0
+      hitstop: 0
+      cameraKick: 0
+      particles: {fileID: 0}
+      particleDirection: 0
+      vignetteFlash: 0
+      muzzleFlash: 0
+    playerCaseEject:
+      enabled: 1
+      hitFlash: 0
+      shakeTrauma: 0
+      sound: 0
+      soundBus: 0
+      hitstop: 0
+      cameraKick: 0
+      particles: {fileID: 2314423749837678345, guid: 06e8f097d09e4d8b877337934af8c056, type: 3}
+      particleDirection: 2
       vignetteFlash: 0
       muzzleFlash: 0

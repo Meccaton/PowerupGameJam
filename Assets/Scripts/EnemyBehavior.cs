@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using UnityEngine.Rendering;
 
 public class EnemyBehavior : MonoBehaviour
 {
@@ -40,6 +41,11 @@ public class EnemyBehavior : MonoBehaviour
     public Transform head;
     private Transform pc;
     private Animator animator;
+
+    private Rigidbody2D rb;
+    public float sightCheckInterval = 0.2f;
+    private bool canSeePlayer = true;
+    private float nextSightCheck;
 
     public void Initialize(float r, float ms, float mh, float bs, float fr, float sr, float bd, float bdur, int nc, Color c)
     {
@@ -86,12 +92,16 @@ public class EnemyBehavior : MonoBehaviour
         goonFace.SetActive(true);
 
         animator = GetComponentInChildren<Animator>();
+        rb = GetComponent<Rigidbody2D>();
+        // sort by height on screen against obstacles and other characters
+        gameObject.AddComponent<SortingGroup>().sortingOrder = ObstacleSpawner.SortOrder;
     }
 
     void Update()
     {
         if(PosessionManager.pm != null && PosessionManager.pm.enemiesFrozen)
         {
+            rb.linearVelocity = Vector2.zero;
             StopWalkingAnimation();
             FearResponse();
             return;
@@ -104,25 +114,31 @@ public class EnemyBehavior : MonoBehaviour
 
     private void MoveController()
     {
-        if (Vector2.Distance(pc.transform.position, gameObject.transform.position) > range)
+        UpdateLineOfSight();
+
+        // keep closing in while out of range, or while an obstacle is in the way of a shot
+        // physics stops them at obstacles and they slide around the edge
+        if (Vector2.Distance(pc.position, transform.position) > range || !canSeePlayer)
         {
-            Vector2 curPos = gameObject.transform.position;
-            Vector2 testMove = Vector2.MoveTowards(gameObject.transform.position, pc.transform.position, moveSpeed * Time.deltaTime);
-            if(testMove.x < curPos.x)
-            {
-                animatedSprite.rotation = Quaternion.Euler(0f, 180f, 0f);
-            }
-            else
-            {
-                animatedSprite.rotation = Quaternion.Euler(0f, 0f, 0f);
-            }
-            gameObject.transform.position = testMove;
+            Vector2 dir = ((Vector2)(pc.position - transform.position)).normalized;
+            rb.linearVelocity = dir * moveSpeed;
+            animatedSprite.rotation = Quaternion.Euler(0f, dir.x < 0f ? 180f : 0f, 0f);
             PlayWalkingAnimation();
         }
         else
         {
+            rb.linearVelocity = Vector2.zero;
             StopWalkingAnimation();
         }
+    }
+
+    // periodic check every few seconds, sensor check
+    private void UpdateLineOfSight()
+    {
+        if (Time.time < nextSightCheck) return;
+        nextSightCheck = Time.time + sightCheckInterval;
+        RaycastHit2D hit = Physics2D.Linecast(transform.position, pc.position, ObstacleSpawner.ObstacleMask);
+        canSeePlayer = hit.collider == null || !Obstacle.BlocksProjectile(hit.collider);
     }
 
     private void AimController()
@@ -155,7 +171,7 @@ public class EnemyBehavior : MonoBehaviour
 
     private void ShootController()
     {
-        if(Vector2.Distance(pc.transform.position, gameObject.transform.position) <= shootRange)
+        if(Vector2.Distance(pc.transform.position, gameObject.transform.position) <= shootRange && canSeePlayer)
         {
             if (Time.time < shootCooldownTimestamp)
             {
