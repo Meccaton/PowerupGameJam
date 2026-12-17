@@ -265,3 +265,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HeadProjectileBehavior
   player: {fileID: 0}
   duration: 0.75
+  circleGiblet: {fileID: 1514257843560528890, guid: 43b5ee746957e5b4f80b8c84eb2ef387, type: 3}
+  squareGiblet: {fileID: 3276283550917130401, guid: fa14f8311cc6a3c43941d5e06145080b, type: 3}
+  gibletCount: 10
+  minGibletForce: 5
+  maxGibletForce: 15
+  gibletAngle: 180
