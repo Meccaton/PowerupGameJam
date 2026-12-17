@@ -702,14 +702,14 @@ MonoBehaviour:
   bulletDamage: 1
   bulletSpeed: 10
   fireRate: 3
-  headShootSpeed: 15
+  headShootSpeed: 30
   liveActivePlayer: {fileID: 3322639631198896721}
   headThrowFrames:
   - {fileID: 5299540071570635290}
   - {fileID: 1487007446167158525}
   - {fileID: 5781118231632553828}
   - {fileID: 6272171677795662125}
-  headThrowFrameTime: 0.15
+  headThrowFrameTime: 0.1
   bullet: {fileID: 1830785944531837964, guid: 8f52699830670544a85c9a65cf131200, type: 3}
   headProjectile: {fileID: 8191043742138940244, guid: 2e4affcde6e9c364abc153c69fad8429, type: 3}
   headModel: {fileID: 1936009238679418342}

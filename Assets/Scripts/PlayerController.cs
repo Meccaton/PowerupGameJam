@@ -4,6 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using UnityEngine.Rendering;
+using TMPro;
 //using UnityEngine.UIElements;
 
 public class PlayerController : MonoBehaviour
@@ -15,6 +16,7 @@ public class PlayerController : MonoBehaviour
     public float maxHealth = 5f;
     public float health;
     public Slider healthBar;
+    public TMP_Text deathMessage;
     private float postPosessionInvincibilityTimer = .2f;
     private float invincibleDuration;
 
@@ -47,7 +49,7 @@ public class PlayerController : MonoBehaviour
     public ScoreManager scoreManager;
     private bool canFireHead;
     private bool alive;
-    private float deadTime = 5.0f;
+    private float deadTime = 2.5f;
     private float restartTimer;
     private Animator animator;
     public Color bodyColor = Color.white;
@@ -64,6 +66,7 @@ public class PlayerController : MonoBehaviour
         {
             bodyColorRenderers[i] = parts[i].GetComponent<Renderer>();
         }
+        deathMessage.enabled = false;
     }
 
     public void Initialize(float ms, float mh, float bs, float fr, float bd, Vector3 s, Color c)
@@ -85,6 +88,7 @@ public class PlayerController : MonoBehaviour
         SetBodyColor(c);
         healthBar.maxValue = maxHealth;
         healthBar.value = health;
+        deathMessage.enabled = false;
     }
 
     void Start()
@@ -103,6 +107,7 @@ public class PlayerController : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
         // need to sort by height
         gameObject.AddComponent<SortingGroup>().sortingOrder = ObstacleSpawner.SortOrder;
+        deathMessage.enabled = false;
     }
 
     void Update()
@@ -272,6 +277,7 @@ public class PlayerController : MonoBehaviour
     public void TriggerPosession()
     {
         //Instantiate(deadBody, transform.position, Quaternion.identity);
+        deathMessage.enabled = false;
         ResetHead();
         FX.Play(FXEvent.Possession, gameObject);
         canTakeDamage = false;
@@ -288,6 +294,7 @@ public class PlayerController : MonoBehaviour
 
             if (health <= 0 && alive)
             {
+                deathMessage.enabled = true;
                 alive = false;
                 FX.Play(FXEvent.PlayerDeath, gameObject, hitDirection);
                 restartTimer = Time.time + deadTime;
